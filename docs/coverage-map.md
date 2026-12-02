@@ -1,0 +1,95 @@
+# Coverage map data: Climate science
+
+Date: 2 Dec 2026.
+Repo: richardsondx/lean-climate-science.
+Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
+Counts: Science in Lean covers 1. Other Lean work covers 2. Neither covers (the gap) 47. Total 50.
+
+## Radiation and the greenhouse effect (8)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 1 | Planetary energy balance temperature | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 2 | Greenhouse gas absorption bands | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 3 | Albedo feedback sign | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 4 | Stefan-Boltzmann emission step | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 5 | Radiative forcing from carbon dioxide doubling | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 6 | Blackbody peak shift, Wien law | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 7 | Solar insolation by latitude | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 8 | Aerosol cooling sign | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Atmosphere (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 9 | Atmospheric layer order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 10 | Adiabatic lapse rate | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 11 | Hadley cell direction | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 12 | Jet stream from temperature gradient | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 13 | Monsoon reversal | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 14 | Storm track shift | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 15 | Humidity capacity with warming, Clausius-Clapeyron | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Oceans and ice (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 16 | Ocean heat uptake share | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 17 | Thermohaline circulation path | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 18 | Sea ice albedo loop | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 19 | Ice sheet mass balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 20 | Sea level from thermal expansion | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 21 | Ocean acidification pH step | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 22 | El Nino warm phase pattern | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## The carbon cycle (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 23 | Carbon stock flow accounting | Science in Lean covers | richardsondx/lean-climate-science, Floor.lean landed file, CarbonStock.addFlow, adding a zero flow is the identity, proved |
+| 24 | Fossil emissions share staying in air | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 25 | Ocean carbon uptake limit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 26 | Soil carbon residence time | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 27 | Methane lifetime decay | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 28 | Carbon budget for a temperature limit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 29 | Removal accounting balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Fluids and climate models (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 30 | Ideal gas law for air | Other Lean work covers | Physlib, Thermodynamics.IdealGas module, module list checked at physlib.io on 2 Dec 2026 |
+| 31 | Bernoulli flow relation | Other Lean work covers | Physlib, FluidDynamics ThermodynamicCauchyFlow.Bernoulli module, module list checked at physlib.io on 2 Dec 2026 |
+| 32 | Grid cell conservation in a model | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 33 | Parameterisation error bound | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 34 | Ensemble spread measure | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 35 | Model spin-up drift | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 36 | Downscaling adds no new data | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Past climate and attribution (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 37 | Ice core carbon dioxide and temperature link | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 38 | Tree ring width proxy | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 39 | Trend detection in noise | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 40 | Attribution, fraction of risk | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 41 | Fingerprint pattern match | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 42 | Volcano cooling after an eruption | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 43 | Orbital forcing cycles, Milankovitch | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Impacts and responses (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 44 | Heat wave frequency shift | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 45 | Rainfall intensity scaling | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 46 | Crop yield heat threshold | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 47 | Wildfire weather index | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 48 | Coastal flood level rise | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 49 | Emissions path peak year | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 50 | Overshoot and return path | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Counting rule
+
+Rule: ours means a landed Science in Lean library states the bench task or a recorded schema form of that bench task's class. Other Lean means a named Lean project outside Science in Lean holds a library start for that bench domain. Neither means the rest. Each problem sits in exactly one set. Source: the bench is defined by Science in Lean for this field, from COVERAGE-CLIMATE-SCIENCE.md and standard textbook structure, 2 Dec 2026. There is no OpenRSI bench for this field, and no external bench is implied.
