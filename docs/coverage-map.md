@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-climate-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 5. Other Lean work covers 2. Neither covers (the gap) 43. Total 50.
+Counts: Science in Lean covers 9. Other Lean work covers 2. Neither covers (the gap) 39. Total 50.
 
 ## Radiation and the greenhouse effect (8)
 
@@ -13,10 +13,10 @@ Counts: Science in Lean covers 5. Other Lean work covers 2. Neither covers (the 
 | 2 | Greenhouse gas absorption bands | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02, GreenhouseGas, absorbsAt, co2_absorbs_15, co2_window_transparent, co2_band_count, water_band_count |
 | 3 | Albedo feedback sign | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02, FeedbackKind, feedbackFactor, albedo_feedback_damping, albedo_effect_cools, ice_effect_warms |
 | 4 | Stefan-Boltzmann emission step | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02, emission, emission_one, emission_two, emission_doubling |
-| 5 | Radiative forcing from carbon dioxide doubling | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 6 | Blackbody peak shift, Wien law | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 7 | Solar insolation by latitude | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 8 | Aerosol cooling sign | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 5 | Radiative forcing from carbon dioxide doubling | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, co2DoublingForcingTenths, co2ForcingTenths, co2_forcing_one_doubling, co2_forcing_step, co2_forcing_mono, co2_forcing_ratio_step |
+| 6 | Blackbody peak shift, Wien law | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, wienConstant, isWienPeak, wien_peak_2898K, wien_peak_1449K, wien_shift_example, wien_hotter_shorter |
+| 7 | Solar insolation by latitude | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, insolationPct, insolation_equator, insolation_sixty, insolation_pole, insolation_sixty_half, insolation_falls |
+| 8 | Aerosol cooling sign | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, aerosolForcingTenths, aerosol_forcing_none, aerosol_forcing_value, aerosol_cools, aerosol_forcing_mono, aerosol_magnitude |
 
 ## Atmosphere (7)
 

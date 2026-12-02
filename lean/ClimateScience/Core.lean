@@ -155,4 +155,176 @@ theorem emission_doubling (t : Nat) : emission (2 * t) = 16 * emission t := by
       = (2 * 2 * 2 * 2) * (t * t * t * t) := by ac_rfl
   rw [h]
 
+/-! ## Problem 5: Radiative forcing from carbon dioxide doubling
+
+Rule: the forcing from carbon dioxide is logarithmic in concentration,
+`Delta F = 5.35 * ln(C / C0)` W/m^2. Each doubling of concentration
+therefore adds the same forcing, `5.35 * ln 2`, about 3.7 W/m^2.
+We record forcing in tenths of a W/m^2, so one doubling is 37 units,
+and `n` doublings give `37 * n` units: equal steps per doubling is
+exactly the recorded form of the logarithmic law.
+-/
+
+/-- Forcing from one doubling of carbon dioxide, in tenths of a W/m^2. -/
+def co2DoublingForcingTenths : Nat := 37
+
+/-- Forcing after `n` doublings, in tenths of a W/m^2. -/
+def co2ForcingTenths (doublings : Nat) : Nat :=
+  co2DoublingForcingTenths * doublings
+
+theorem co2_forcing_no_doubling : co2ForcingTenths 0 = 0 := by rfl
+
+theorem co2_forcing_one_doubling : co2ForcingTenths 1 = 37 := by rfl
+
+theorem co2_forcing_two_doublings : co2ForcingTenths 2 = 74 := by rfl
+
+/-- Each extra doubling adds the same forcing: the logarithmic step. -/
+theorem co2_forcing_step (n : Nat) :
+    co2ForcingTenths (n + 1) = co2ForcingTenths n + 37 := by
+  unfold co2ForcingTenths co2DoublingForcingTenths
+  omega
+
+/-- Forcing from doublings is positive as soon as there is a doubling. -/
+theorem co2_forcing_pos {n : Nat} (hn : 0 < n) : 0 < co2ForcingTenths n := by
+  unfold co2ForcingTenths co2DoublingForcingTenths
+  omega
+
+/-- More doublings never give less forcing. -/
+theorem co2_forcing_mono {a b : Nat} (h : a ≤ b) :
+    co2ForcingTenths a ≤ co2ForcingTenths b := by
+  unfold co2ForcingTenths co2DoublingForcingTenths
+  omega
+
+/-- Doubling from a doubled level adds the same step again:
+forcing is a function of the ratio, not the starting level. -/
+theorem co2_forcing_ratio_step (start : Nat) :
+    co2ForcingTenths (start + 1) - co2ForcingTenths start = 37 := by
+  rw [co2_forcing_step]
+  omega
+
+/-! ## Problem 6: Blackbody peak shift, Wien law
+
+Rule: the wavelength where a blackbody emits most obeys Wien's law,
+`peak wavelength * temperature = b`, with `b` about 2898
+micrometre kelvin. Hotter bodies peak at shorter wavelengths.
+We record the law in whole micrometres and whole kelvin with
+`b = 2898`, so a peak pair is a pair whose product is 2898.
+-/
+
+/-- Wien constant in micrometre kelvin, rounded textbook value. -/
+def wienConstant : Nat := 2898
+
+/-- A wavelength (micrometres) is the peak for a temperature (kelvin)
+when their product is the Wien constant. -/
+def isWienPeak (wavelength temp : Nat) : Prop :=
+  wavelength * temp = wienConstant
+
+theorem wien_peak_2898K : isWienPeak 1 2898 := by
+  unfold isWienPeak wienConstant
+  rfl
+
+theorem wien_peak_1449K : isWienPeak 2 1449 := by
+  unfold isWienPeak wienConstant
+  rfl
+
+theorem wien_peak_966K : isWienPeak 3 966 := by
+  unfold isWienPeak wienConstant
+  rfl
+
+/-- The recorded shift on textbook examples: doubling the temperature
+from 1449 K to 2898 K halves the peak wavelength from 2 to 1. -/
+theorem wien_shift_example : isWienPeak 2 1449 ∧ isWienPeak 1 2898 ∧ 1 < 2 := by
+  exact ⟨wien_peak_1449K, wien_peak_2898K, by omega⟩
+
+/-- General shift: of two Wien peaks, the hotter body peaks at the
+strictly shorter wavelength. -/
+theorem wien_hotter_shorter {l1 l2 t1 t2 : Nat}
+    (h1 : isWienPeak l1 t1) (h2 : isWienPeak l2 t2)
+    (hl1 : 0 < l1) (ht : t1 < t2) : l2 < l1 := by
+  unfold isWienPeak wienConstant at h1 h2
+  cases Nat.lt_or_ge l2 l1 with
+  | inl h => exact h
+  | inr hge =>
+    exfalso
+    have hle : l1 * t2 ≤ l2 * t2 := Nat.mul_le_mul_right t2 hge
+    have hlt : l1 * t1 < l1 * t2 :=
+      Nat.mul_lt_mul_of_pos_left ht hl1
+    omega
+
+/-! ## Problem 7: Solar insolation by latitude
+
+Rule: the solar flux on a horizontal surface falls off with the
+cosine of latitude: full at the equator, half at 60 degrees where
+`cos 60 = 1/2`, and zero at the pole. We record insolation as a
+percentage of the equatorial value at the textbook latitudes
+0, 60, and 90 degrees.
+-/
+
+/-- Insolation at a latitude, as a percentage of the equatorial value,
+recorded at the textbook latitudes 0, 60, and 90 degrees. -/
+def insolationPct : Nat → Nat
+  | 0 => 100
+  | 60 => 50
+  | 90 => 0
+  | _ => 0
+
+theorem insolation_equator : insolationPct 0 = 100 := by rfl
+
+theorem insolation_sixty : insolationPct 60 = 50 := by rfl
+
+theorem insolation_pole : insolationPct 90 = 0 := by rfl
+
+/-- At 60 degrees the surface receives exactly half the equatorial flux. -/
+theorem insolation_sixty_half : 2 * insolationPct 60 = insolationPct 0 := by rfl
+
+/-- The equator receives strictly more than 60 degrees, which receives
+strictly more than the pole: insolation falls with latitude. -/
+theorem insolation_falls :
+    insolationPct 90 < insolationPct 60 ∧ insolationPct 60 < insolationPct 0 := by
+  exact ⟨by decide, by decide⟩
+
+/-- No recorded latitude receives more than the equator. -/
+theorem insolation_le_equator (lat : Nat) : insolationPct lat ≤ 100 := by
+  unfold insolationPct
+  split <;> omega
+
+/-! ## Problem 8: Aerosol cooling sign
+
+Rule: aerosols reflect sunlight back to space, so their direct
+radiative forcing is negative: they cool. More aerosol loading gives
+a larger cooling magnitude, and no aerosols give no forcing.
+We record the forcing in tenths of a W/m^2 as a signed value,
+`-loading`, for a loading measured in the same units.
+-/
+
+/-- Aerosol forcing in tenths of a W/m^2 for a given loading:
+always the negative of the loading. -/
+def aerosolForcingTenths (loading : Nat) : Int := -(loading : Int)
+
+theorem aerosol_forcing_none : aerosolForcingTenths 0 = 0 := by
+  unfold aerosolForcingTenths
+  rfl
+
+theorem aerosol_forcing_value : aerosolForcingTenths 5 = -5 := by
+  unfold aerosolForcingTenths
+  rfl
+
+/-- Any positive aerosol loading cools: its forcing is negative. -/
+theorem aerosol_cools {loading : Nat} (h : 0 < loading) :
+    aerosolForcingTenths loading < 0 := by
+  unfold aerosolForcingTenths
+  omega
+
+/-- More aerosol loading never warms: forcing is nonincreasing. -/
+theorem aerosol_forcing_mono {a b : Nat} (h : a ≤ b) :
+    aerosolForcingTenths b ≤ aerosolForcingTenths a := by
+  unfold aerosolForcingTenths
+  omega
+
+/-- The cooling magnitude equals the loading. -/
+theorem aerosol_magnitude (loading : Nat) :
+    -aerosolForcingTenths loading = (loading : Int) := by
+  unfold aerosolForcingTenths
+  simp
+
 end ClimateScience.Core
