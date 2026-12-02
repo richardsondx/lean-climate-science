@@ -6,6 +6,16 @@
 
 Climate science in Lean: checked definitions for energy balance, carbon stocks, and feedbacks.
 
+## Where it sits
+
+| **UPSTREAM** · [Mathlib](https://github.com/leanprover-community/mathlib4) ↑ |
+| --- |
+| Mathlib gives the base: analysis and probability. This library builds on that base. |
+| **THIS PROGRAM** · [Science in Lean](https://github.com/richardsondx/science-in-lean) |
+| This library is one of the nine libraries of Science in Lean. The floor of climate science comes first. |
+| **ADJACENT** · [Physics in Lean](https://github.com/richardsondx/physics-in-lean) → · [Physlib](https://github.com/leanprover-community/physlib) → · [CSLib](https://github.com/leanprover/cslib) → · [lean-earth-science](https://github.com/richardsondx/lean-earth-science) → · [lean-ecology](https://github.com/richardsondx/lean-ecology) → |
+| Physics in Lean, Physlib, and CSLib cover physics and computer science. Earth science holds the earth systems under the climate. This library is separate from all of them. It builds the checked layer for energy balance, carbon stocks, and feedbacks. |
+
 ## Part of Science in Lean
 
 This project is part of [Science in Lean](https://github.com/richardsondx/science-in-lean). Science in Lean builds the Lean libraries that the sciences need. Lean checks every definition in the program.
