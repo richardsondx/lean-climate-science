@@ -22,9 +22,9 @@ Climate science in Lean libraries: 1. This repo is the first library for this fi
 
 The chart sorts the 50 bench problems for climate science, in 7 subfields. Each problem sits in exactly one set.
 
-- Climate science in Lean covers: 1 problem.
+- Climate science in Lean covers: 5 problems.
 - Other Lean work covers: 2 problems.
-- Neither covers (the gap): 47 problems.
+- Neither covers (the gap): 43 problems.
 
 Who the other work is: Physlib, for both problems, the ideal gas law for air and the Bernoulli flow relation.
 

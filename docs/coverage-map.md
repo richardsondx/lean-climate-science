@@ -3,16 +3,16 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-climate-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 1. Other Lean work covers 2. Neither covers (the gap) 47. Total 50.
+Counts: Science in Lean covers 5. Other Lean work covers 2. Neither covers (the gap) 43. Total 50.
 
 ## Radiation and the greenhouse effect (8)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 1 | Planetary energy balance temperature | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 2 | Greenhouse gas absorption bands | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 3 | Albedo feedback sign | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 4 | Stefan-Boltzmann emission step | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 1 | Planetary energy balance temperature | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02, solarConstant, absorbedNumerator, absorbed_earth, absorbed_mono, isBalanced, earth_balanced |
+| 2 | Greenhouse gas absorption bands | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02, GreenhouseGas, absorbsAt, co2_absorbs_15, co2_window_transparent, co2_band_count, water_band_count |
+| 3 | Albedo feedback sign | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02, FeedbackKind, feedbackFactor, albedo_feedback_damping, albedo_effect_cools, ice_effect_warms |
+| 4 | Stefan-Boltzmann emission step | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02, emission, emission_one, emission_two, emission_doubling |
 | 5 | Radiative forcing from carbon dioxide doubling | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 6 | Blackbody peak shift, Wien law | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 7 | Solar insolation by latitude | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
