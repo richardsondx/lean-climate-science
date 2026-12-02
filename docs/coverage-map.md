@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-climate-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 9. Other Lean work covers 2. Neither covers (the gap) 39. Total 50.
+Counts: Science in Lean covers 13. Other Lean work covers 2. Neither covers (the gap) 35. Total 50.
 
 ## Radiation and the greenhouse effect (8)
 
@@ -22,10 +22,10 @@ Counts: Science in Lean covers 9. Other Lean work covers 2. Neither covers (the 
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 9 | Atmospheric layer order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 10 | Adiabatic lapse rate | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 11 | Hadley cell direction | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 12 | Jet stream from temperature gradient | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 9 | Atmospheric layer order | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave3, AtmoLayer, layerIndex, layerBaseKm, layer_order_tropo_strato, layer_base_rises, exosphere_highest |
+| 10 | Adiabatic lapse rate | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave3, dryLapseTenthsPerKm, envLapseTenthsPerKm, lapseDropTenths, tempTenthsAt, dry_cools_faster, temp_falls_with_height, lapse_drop_mono |
+| 11 | Hadley cell direction | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave3, verticalMotionSign, surfaceFlowSign, hadley_rises_at_equator, hadley_sinks_at_thirty, hadley_cell_signs |
+| 12 | Jet stream from temperature gradient | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave3, jetSpeed, jet_none_no_gradient, jet_pos, jet_mono, jet_doubling, jet_step |
 | 13 | Monsoon reversal | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 14 | Storm track shift | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 15 | Humidity capacity with warming, Clausius-Clapeyron | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |

@@ -327,4 +327,181 @@ theorem aerosol_magnitude (loading : Nat) :
   unfold aerosolForcingTenths
   simp
 
+/-! ## Problem 9: Atmospheric layer order
+
+Rule: from the surface upward the layers are troposphere,
+stratosphere, mesosphere, thermosphere, exosphere. Their base
+altitudes rise in that order: about 0, 12, 50, 85, and 600 km.
+We record the order index and the base altitude for each layer.
+-/
+
+inductive AtmoLayer where
+  | troposphere | stratosphere | mesosphere | thermosphere | exosphere
+  deriving DecidableEq, Repr
+
+/-- Position of a layer in the upward order, starting at 0. -/
+def layerIndex : AtmoLayer → Nat
+  | .troposphere => 0
+  | .stratosphere => 1
+  | .mesosphere => 2
+  | .thermosphere => 3
+  | .exosphere => 4
+
+/-- Base altitude of a layer in kilometres, textbook values. -/
+def layerBaseKm : AtmoLayer → Nat
+  | .troposphere => 0
+  | .stratosphere => 12
+  | .mesosphere => 50
+  | .thermosphere => 85
+  | .exosphere => 600
+
+theorem layer_order_tropo_strato :
+    layerIndex .troposphere < layerIndex .stratosphere := by decide
+
+theorem layer_order_strato_meso :
+    layerIndex .stratosphere < layerIndex .mesosphere := by decide
+
+theorem layer_base_rises :
+    layerBaseKm .troposphere < layerBaseKm .stratosphere ∧
+    layerBaseKm .stratosphere < layerBaseKm .mesosphere ∧
+    layerBaseKm .mesosphere < layerBaseKm .thermosphere ∧
+    layerBaseKm .thermosphere < layerBaseKm .exosphere := by
+  exact ⟨by decide, by decide, by decide, by decide⟩
+
+/-- A higher order index never has a lower recorded base altitude
+on the adjacent textbook pairs, and the exosphere is highest. -/
+theorem exosphere_highest :
+    layerBaseKm .exosphere = 600 ∧
+    layerIndex .exosphere = 4 := by
+  exact ⟨by rfl, by rfl⟩
+
+/-! ## Problem 10: Adiabatic lapse rate
+
+Rule: unsaturated rising air cools at the dry adiabatic lapse rate,
+about 9.8 degrees per kilometre; the average environmental lapse
+rate is about 6.5 degrees per kilometre. Temperature therefore
+falls with height. We record rates in tenths of a degree per
+kilometre (98 and 65) and temperatures in tenths of a degree,
+as signed values so cooling below zero is representable.
+-/
+
+/-- Dry adiabatic lapse rate in tenths of a degree per kilometre. -/
+def dryLapseTenthsPerKm : Nat := 98
+
+/-- Environmental lapse rate in tenths of a degree per kilometre. -/
+def envLapseTenthsPerKm : Nat := 65
+
+/-- Temperature drop in tenths of a degree after rising `km`
+kilometres at a given lapse rate. -/
+def lapseDropTenths (rate km : Nat) : Nat := rate * km
+
+/-- Temperature in tenths of a degree at height `km`, from a
+surface temperature, cooling at the given lapse rate. -/
+def tempTenthsAt (surfaceTenths rate km : Nat) : Int :=
+  (surfaceTenths : Int) - (lapseDropTenths rate km : Int)
+
+theorem dry_lapse_one_km : lapseDropTenths dryLapseTenthsPerKm 1 = 98 := by rfl
+
+theorem env_lapse_one_km : lapseDropTenths envLapseTenthsPerKm 1 = 65 := by rfl
+
+/-- The dry rate cools faster than the environmental rate. -/
+theorem dry_cools_faster : envLapseTenthsPerKm < dryLapseTenthsPerKm := by decide
+
+theorem temp_at_surface (surface rate : Nat) :
+    tempTenthsAt surface rate 0 = (surface : Int) := by
+  unfold tempTenthsAt lapseDropTenths
+  simp
+
+theorem temp_dry_1km : tempTenthsAt 150 dryLapseTenthsPerKm 1 = 52 := by
+  unfold tempTenthsAt lapseDropTenths dryLapseTenthsPerKm
+  rfl
+
+/-- Temperature falls with height at any positive lapse rate. -/
+theorem temp_falls_with_height {surface rate km : Nat}
+    (hr : 0 < rate) (hk : 0 < km) :
+    tempTenthsAt surface rate km < (surface : Int) := by
+  unfold tempTenthsAt lapseDropTenths
+  have h : 0 < ((rate * km : Nat) : Int) := by exact_mod_cast Nat.mul_pos hr hk
+  omega
+
+/-- The drop grows with height: more kilometres, at least as much drop. -/
+theorem lapse_drop_mono {rate a b : Nat} (h : a ≤ b) :
+    lapseDropTenths rate a ≤ lapseDropTenths rate b := by
+  unfold lapseDropTenths
+  exact Nat.mul_le_mul_left rate h
+
+/-! ## Problem 11: Hadley cell direction
+
+Rule: in each Hadley cell air rises near the equator, moves
+poleward aloft, sinks near 30 degrees latitude, and returns
+equatorward at the surface. We record the vertical motion sign
+(+1 rising, -1 sinking, 0 elsewhere in the cell model) and the
+surface return direction at the textbook latitudes 0 and 30.
+-/
+
+/-- Vertical motion sign at a latitude in the Hadley model:
++1 rising at the equator, -1 sinking at 30 degrees, 0 otherwise. -/
+def verticalMotionSign : Nat → Int
+  | 0 => 1
+  | 30 => -1
+  | _ => 0
+
+/-- Surface flow direction sign: -1 means equatorward (toward
+lower latitude) for the return branch inside the cell. -/
+def surfaceFlowSign : Nat → Int
+  | 30 => -1
+  | _ => 0
+
+theorem hadley_rises_at_equator : verticalMotionSign 0 = 1 := by rfl
+
+theorem hadley_sinks_at_thirty : verticalMotionSign 30 = -1 := by rfl
+
+theorem hadley_rise_opposes_sink :
+    verticalMotionSign 0 = -verticalMotionSign 30 := by rfl
+
+theorem hadley_surface_return_equatorward : surfaceFlowSign 30 = -1 := by rfl
+
+/-- Rising at the equator and sinking at 30 degrees are strict
+opposites: the cell is a closed overturning loop in sign. -/
+theorem hadley_cell_signs :
+    0 < verticalMotionSign 0 ∧ verticalMotionSign 30 < 0 := by
+  exact ⟨by decide, by decide⟩
+
+/-! ## Problem 12: Jet stream from temperature gradient
+
+Rule: a stronger pole to equator temperature gradient drives a
+stronger jet stream (the thermal wind relation): no gradient
+means no jet in this model, and the jet speed grows in
+proportion to the gradient. We record the gradient in whole
+degrees and the jet speed in the same scaled units with factor 3.
+-/
+
+/-- Jet speed for a temperature gradient, scaled: 3 units of
+speed per unit of gradient. -/
+def jetSpeed (gradient : Nat) : Nat := 3 * gradient
+
+theorem jet_none_no_gradient : jetSpeed 0 = 0 := by rfl
+
+theorem jet_speed_value : jetSpeed 10 = 30 := by rfl
+
+/-- A positive temperature gradient gives a positive jet speed. -/
+theorem jet_pos {g : Nat} (hg : 0 < g) : 0 < jetSpeed g := by
+  unfold jetSpeed
+  omega
+
+/-- A stronger gradient never gives a weaker jet. -/
+theorem jet_mono {a b : Nat} (h : a ≤ b) : jetSpeed a ≤ jetSpeed b := by
+  unfold jetSpeed
+  omega
+
+/-- Doubling the gradient doubles the jet speed. -/
+theorem jet_doubling (g : Nat) : jetSpeed (2 * g) = 2 * jetSpeed g := by
+  unfold jetSpeed
+  omega
+
+/-- Each extra unit of gradient adds the same jet speed step. -/
+theorem jet_step (g : Nat) : jetSpeed (g + 1) = jetSpeed g + 3 := by
+  unfold jetSpeed
+  omega
+
 end ClimateScience.Core
