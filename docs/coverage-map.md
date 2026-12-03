@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-climate-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 37. Other Lean work covers 2. Neither covers (the gap) 11. Total 50.
+Counts: Science in Lean covers 41. Other Lean work covers 2. Neither covers (the gap) 7. Total 50.
 
 ## Radiation and the greenhouse effect (8)
 
@@ -73,10 +73,10 @@ Counts: Science in Lean covers 37. Other Lean work covers 2. Neither covers (the
 | 37 | Ice core carbon dioxide and temperature link | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave9, iceCoreCo2Ppm, iceCoreTempOffsetTenths, ice_core_co2_temp_link, ice_core_co2_mono, ice_core_temp_mono, ice_core_co2_step, ice_core_rise_together |
 | 38 | Tree ring width proxy | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave9, ringWidthTenths, ring_width_baseline, ring_width_warm_example, ring_width_mono, ring_width_wider, ring_width_step, ring_width_strict_mono |
 | 39 | Trend detection in noise | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave9, linearTrendTenths, trendDetected, trend_not_detected_short, trend_detected_long, trend_detection_threshold, trend_detected_mono_years, linear_trend_mono, linear_trend_step, trend_detected_antitone_noise |
-| 40 | Attribution, fraction of risk | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 41 | Fingerprint pattern match | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 42 | Volcano cooling after an eruption | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 43 | Orbital forcing cycles, Milankovitch | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 40 | Attribution, fraction of risk | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-03, attributableRisk, fractionOfRiskPct, fraction_of_risk_example, fraction_of_risk_all_attributable, attributable_risk_pos_iff, fraction_of_risk_le_100 |
+| 41 | Fingerprint pattern match | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-03, greenhousePattern, naturalPattern, observedPattern, patternMatchCount, perfectFingerprintMatch, observed_is_greenhouse_fingerprint, observed_not_natural_fingerprint, greenhouse_beats_natural |
+| 42 | Volcano cooling after an eruption | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-03, volcanoInitialCoolingTenths, volcanoCoolingAfter, volcanoTempChangeTenths, volcano_cooling_initial, volcano_cooling_recovered, volcano_cooling_antitone_years, volcano_cooling_step, volcano_temp_change_negative |
+| 43 | Orbital forcing cycles, Milankovitch | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-03, OrbitalCycle, cyclePeriodKy, cyclesCompleted, orbitalPhaseKy, orbital_period_order, orbital_phase_full_cycle, orbital_phase_lt_period, orbital_phase_periodic, one_cycle_completed |
 
 ## Impacts and responses (7)
 

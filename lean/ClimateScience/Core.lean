@@ -2160,4 +2160,344 @@ theorem trend_detected_antitone_noise {rate years n1 n2 : Nat}
   unfold trendDetected linearTrendTenths at *
   omega
 
+/-! ## Problem 40: Attribution, fraction of risk
+
+Rule: attribution compares how often an event happens in the
+factual world, with the forcing that occurred, against a
+counterfactual world without that forcing. The fraction of
+attributable risk is the share of the factual risk that would
+not have occurred in the counterfactual world: if an event
+has a 20 percent chance in the factual world and a 10 percent
+chance in the counterfactual world, half of the risk is
+attributable, a fraction of risk of 50 percent. We record
+probabilities in whole percent.
+-/
+
+/-- Attributable risk in percentage points: the factual
+probability minus the counterfactual probability. -/
+def attributableRisk (factual counterfactual : Nat) : Nat :=
+  factual - counterfactual
+
+/-- Fraction of attributable risk in percent: 100 times the
+attributable risk divided by the factual risk, and 0 when
+the factual risk is 0. -/
+def fractionOfRiskPct (factual counterfactual : Nat) : Nat :=
+  if factual = 0 then 0 else 100 * (factual - counterfactual) / factual
+
+theorem attributable_risk_example : attributableRisk 20 10 = 10 := by rfl
+
+/-- Half of a 20 percent factual risk over a 10 percent
+counterfactual risk is attributable: the fraction is 50. -/
+theorem fraction_of_risk_example : fractionOfRiskPct 20 10 = 50 := by decide
+
+/-- When the counterfactual risk equals the factual risk,
+nothing is attributable: the fraction is 0. -/
+theorem fraction_of_risk_no_increase : fractionOfRiskPct 10 10 = 0 := by decide
+
+/-- When the event never happens in the counterfactual world,
+all of the factual risk is attributable: the fraction is 100. -/
+theorem fraction_of_risk_all_attributable : fractionOfRiskPct 20 0 = 100 := by
+  decide
+
+theorem fraction_of_risk_no_factual : fractionOfRiskPct 0 0 = 0 := by rfl
+
+/-- The attributable risk is positive exactly when the factual
+probability exceeds the counterfactual probability. -/
+theorem attributable_risk_pos_iff (factual counterfactual : Nat) :
+    0 < attributableRisk factual counterfactual ↔ counterfactual < factual := by
+  unfold attributableRisk
+  omega
+
+/-- Attributable risk plus the counterfactual probability
+recovers the factual probability, when the counterfactual
+does not exceed the factual. -/
+theorem attributable_plus_counterfactual {factual counterfactual : Nat}
+    (h : counterfactual ≤ factual) :
+    attributableRisk factual counterfactual + counterfactual = factual := by
+  unfold attributableRisk
+  omega
+
+/-- A larger factual probability never gives a smaller
+attributable risk, with the counterfactual held fixed. -/
+theorem attributable_risk_mono_factual {f1 f2 counterfactual : Nat}
+    (h : f1 ≤ f2) :
+    attributableRisk f1 counterfactual ≤ attributableRisk f2 counterfactual := by
+  unfold attributableRisk
+  omega
+
+/-- A larger counterfactual probability never gives a larger
+attributable risk, with the factual held fixed. -/
+theorem attributable_risk_antitone_counterfactual
+    {factual c1 c2 : Nat} (h : c1 ≤ c2) :
+    attributableRisk factual c2 ≤ attributableRisk factual c1 := by
+  unfold attributableRisk
+  omega
+
+/-- The fraction of risk never exceeds 100 percent, for a
+counterfactual probability of at most the factual one. -/
+theorem fraction_of_risk_le_100 {factual counterfactual : Nat}
+    (h : counterfactual ≤ factual) : fractionOfRiskPct factual counterfactual ≤ 100 := by
+  unfold fractionOfRiskPct
+  split
+  · omega
+  · next hf =>
+    have hle : factual - counterfactual ≤ factual := by omega
+    have hmul : 100 * (factual - counterfactual) ≤ factual * 100 := by
+      calc 100 * (factual - counterfactual) ≤ 100 * factual :=
+            Nat.mul_le_mul_left 100 hle
+        _ = factual * 100 := Nat.mul_comm 100 factual
+    exact Nat.div_le_of_le_mul hmul
+
+/-! ## Problem 41: Fingerprint pattern match
+
+Rule: detection and attribution studies match the observed
+spatial pattern of change against the pattern a forcing is
+expected to produce, its fingerprint. Greenhouse forcing
+warms the surface and the troposphere but cools the
+stratosphere, because more infrared is trapped below it.
+Natural solar forcing warms all three layers together. The
+observed pattern warms the surface and troposphere and cools
+the stratosphere, so it matches the greenhouse fingerprint
+on all three layers and the natural pattern on only two.
+We record each pattern as signs (+1 warming, -1 cooling) for
+the surface, the troposphere, and the stratosphere.
+-/
+
+/-- Greenhouse fingerprint: surface and troposphere warm,
+stratosphere cools. -/
+def greenhousePattern : List Int := [1, 1, -1]
+
+/-- Natural (solar) pattern: all three layers warm together. -/
+def naturalPattern : List Int := [1, 1, 1]
+
+/-- Observed pattern of change: surface and troposphere warm,
+stratosphere cools. -/
+def observedPattern : List Int := [1, 1, -1]
+
+/-- Number of layers on which two patterns agree. -/
+def patternMatchCount (a b : List Int) : Nat :=
+  (a.zip b).filter (fun p => p.1 = p.2) |>.length
+
+/-- A perfect fingerprint match on the three recorded layers:
+the patterns agree everywhere. -/
+def perfectFingerprintMatch (a b : List Int) : Prop :=
+  patternMatchCount a b = 3
+
+theorem observed_matches_greenhouse : patternMatchCount observedPattern greenhousePattern = 3 := by
+  decide
+
+theorem observed_matches_natural_partly : patternMatchCount observedPattern naturalPattern = 2 := by
+  decide
+
+/-- The observed pattern is a perfect match for the greenhouse
+fingerprint. -/
+theorem observed_is_greenhouse_fingerprint :
+    perfectFingerprintMatch observedPattern greenhousePattern := by
+  unfold perfectFingerprintMatch
+  decide
+
+/-- The observed pattern is not a perfect match for the
+natural pattern: the stratosphere disagrees. -/
+theorem observed_not_natural_fingerprint :
+    ¬ perfectFingerprintMatch observedPattern naturalPattern := by
+  unfold perfectFingerprintMatch
+  decide
+
+/-- The greenhouse fingerprint matches the observed pattern
+strictly better than the natural pattern does. -/
+theorem greenhouse_beats_natural :
+    patternMatchCount observedPattern naturalPattern
+      < patternMatchCount observedPattern greenhousePattern := by
+  decide
+
+/-- A pattern matches itself on all three layers. -/
+theorem greenhouse_self_match : patternMatchCount greenhousePattern greenhousePattern = 3 := by
+  decide
+
+theorem natural_self_match : patternMatchCount naturalPattern naturalPattern = 3 := by
+  decide
+
+/-- The match count is symmetric on the recorded patterns:
+matching the greenhouse pattern against the observation gives
+the same count as the other way round. -/
+theorem match_count_symmetric_example :
+    patternMatchCount greenhousePattern observedPattern
+      = patternMatchCount observedPattern greenhousePattern := by
+  decide
+
+/-! ## Problem 42: Volcano cooling after an eruption
+
+Rule: a large volcanic eruption injects sulphate aerosols
+into the stratosphere, which reflect sunlight and cool the
+surface. The cooling is largest just after the eruption and
+fades as the aerosols fall out over the next few years. We
+record an eruption by a size index: its initial cooling is
+3 tenths of a degree per size unit, and the cooling fades
+by 2 tenths of a degree per year, reaching zero once the
+aerosols have cleared.
+-/
+
+/-- Initial surface cooling in tenths of a degree for an
+eruption of the given size index. -/
+def volcanoInitialCoolingTenths (size : Nat) : Nat := 3 * size
+
+/-- Surface cooling in tenths of a degree `years` years after
+an eruption of the given size: the initial cooling minus
+2 tenths per year of recovery, floored at zero. -/
+def volcanoCoolingAfter (size years : Nat) : Nat :=
+  volcanoInitialCoolingTenths size - 2 * years
+
+/-- Signed temperature change in tenths of a degree `years`
+years after an eruption: the negative of the cooling. -/
+def volcanoTempChangeTenths (size years : Nat) : Int :=
+  -((volcanoCoolingAfter size years : Nat) : Int)
+
+theorem volcano_cooling_initial : volcanoCoolingAfter 2 0 = 6 := by rfl
+
+theorem volcano_cooling_one_year : volcanoCoolingAfter 2 1 = 4 := by rfl
+
+theorem volcano_cooling_two_years : volcanoCoolingAfter 2 2 = 2 := by rfl
+
+/-- Three years after a size 2 eruption the cooling has
+fully faded: the aerosols have cleared. -/
+theorem volcano_cooling_recovered : volcanoCoolingAfter 2 3 = 0 := by rfl
+
+theorem volcano_initial_value : volcanoInitialCoolingTenths 2 = 6 := by rfl
+
+/-- The cooling is still positive before the recovery time:
+while twice the years is below the initial cooling. -/
+theorem volcano_cooling_pos_before_recovery {size years : Nat}
+    (h : 2 * years < volcanoInitialCoolingTenths size) :
+    0 < volcanoCoolingAfter size years := by
+  unfold volcanoCoolingAfter
+  omega
+
+/-- More years after an eruption never give more cooling:
+the effect fades with time. -/
+theorem volcano_cooling_antitone_years {size a b : Nat} (h : a ≤ b) :
+    volcanoCoolingAfter size b ≤ volcanoCoolingAfter size a := by
+  unfold volcanoCoolingAfter volcanoInitialCoolingTenths
+  omega
+
+/-- A larger eruption never gives less cooling at the same
+time after the eruption. -/
+theorem volcano_cooling_mono_size {a b years : Nat} (h : a ≤ b) :
+    volcanoCoolingAfter a years ≤ volcanoCoolingAfter b years := by
+  unfold volcanoCoolingAfter volcanoInitialCoolingTenths
+  omega
+
+/-- Each extra year removes exactly 2 tenths of cooling,
+while some cooling remains to remove. -/
+theorem volcano_cooling_step {size years : Nat}
+    (h : 2 * (years + 1) ≤ volcanoInitialCoolingTenths size) :
+    volcanoCoolingAfter size (years + 1) = volcanoCoolingAfter size years - 2 := by
+  unfold volcanoCoolingAfter
+  omega
+
+/-- While cooling remains, the temperature change from the
+eruption is strictly negative: the surface is cooled. -/
+theorem volcano_temp_change_negative {size years : Nat}
+    (h : 0 < volcanoCoolingAfter size years) :
+    volcanoTempChangeTenths size years < 0 := by
+  unfold volcanoTempChangeTenths
+  have hcast : (0 : Int) < ((volcanoCoolingAfter size years : Nat) : Int) := by
+    exact_mod_cast h
+  omega
+
+theorem volcano_temp_change_example : volcanoTempChangeTenths 2 0 = -6 := by
+  unfold volcanoTempChangeTenths volcanoCoolingAfter volcanoInitialCoolingTenths
+  rfl
+
+/-! ## Problem 43: Orbital forcing cycles, Milankovitch
+
+Rule: slow changes in the Earth's orbit and axis redistribute
+sunlight over the seasons and latitudes, pacing the ice ages.
+The three Milankovitch cycles have very different periods:
+eccentricity about 100 thousand years, axial tilt
+(obliquity) about 41 thousand years, and precession about
+23 thousand years. After a whole number of periods a cycle
+returns to the same phase. We record periods in thousands
+of years and the phase of a cycle as the years elapsed
+modulo its period.
+-/
+
+inductive OrbitalCycle where
+  | eccentricity | obliquity | precession
+  deriving DecidableEq, Repr
+
+/-- Period of an orbital cycle in thousands of years,
+textbook values. -/
+def cyclePeriodKy : OrbitalCycle → Nat
+  | .eccentricity => 100
+  | .obliquity => 41
+  | .precession => 23
+
+/-- Whole cycles completed after `yearsKy` thousand years. -/
+def cyclesCompleted (c : OrbitalCycle) (yearsKy : Nat) : Nat :=
+  yearsKy / cyclePeriodKy c
+
+/-- Phase of a cycle after `yearsKy` thousand years: the
+years elapsed since the last whole cycle, modulo the period. -/
+def orbitalPhaseKy (c : OrbitalCycle) (yearsKy : Nat) : Nat :=
+  yearsKy % cyclePeriodKy c
+
+theorem eccentricity_period : cyclePeriodKy .eccentricity = 100 := by rfl
+
+theorem obliquity_period : cyclePeriodKy .obliquity = 41 := by rfl
+
+theorem precession_period : cyclePeriodKy .precession = 23 := by rfl
+
+/-- The cycles are strictly ordered by period: precession is
+the fastest, then obliquity, then eccentricity. -/
+theorem orbital_period_order :
+    cyclePeriodKy .precession < cyclePeriodKy .obliquity ∧
+    cyclePeriodKy .obliquity < cyclePeriodKy .eccentricity := by
+  exact ⟨by decide, by decide⟩
+
+theorem eccentricity_cycles_200k : cyclesCompleted .eccentricity 200 = 2 := by
+  decide
+
+theorem obliquity_cycles_82k : cyclesCompleted .obliquity 82 = 2 := by
+  decide
+
+theorem precession_cycles_46k : cyclesCompleted .precession 46 = 2 := by
+  decide
+
+/-- In 100 thousand years precession completes strictly more
+cycles than eccentricity: the shorter period cycles faster. -/
+theorem precession_cycles_faster :
+    cyclesCompleted .eccentricity 100 < cyclesCompleted .precession 100 := by
+  decide
+
+/-- After exactly one full period every cycle returns to
+phase zero. -/
+theorem orbital_phase_full_cycle (c : OrbitalCycle) :
+    orbitalPhaseKy c (cyclePeriodKy c) = 0 := by
+  cases c <;> rfl
+
+/-- At the start no time has elapsed in any cycle: phase zero. -/
+theorem orbital_phase_start (c : OrbitalCycle) : orbitalPhaseKy c 0 = 0 := by
+  cases c <;> rfl
+
+/-- The phase always lies strictly below the period: it is a
+position inside one cycle. -/
+theorem orbital_phase_lt_period (c : OrbitalCycle) (yearsKy : Nat) :
+    orbitalPhaseKy c yearsKy < cyclePeriodKy c := by
+  have hpos : 0 < cyclePeriodKy c := by cases c <;> decide
+  unfold orbitalPhaseKy
+  exact Nat.mod_lt yearsKy hpos
+
+/-- Adding one full period leaves the phase unchanged: the
+cycle repeats. -/
+theorem orbital_phase_periodic (c : OrbitalCycle) (yearsKy : Nat) :
+    orbitalPhaseKy c (yearsKy + cyclePeriodKy c) = orbitalPhaseKy c yearsKy := by
+  unfold orbitalPhaseKy
+  rw [Nat.add_mod_right]
+
+/-- One full period completes exactly one cycle, for each
+of the three cycles. -/
+theorem one_cycle_completed (c : OrbitalCycle) :
+    cyclesCompleted c (cyclePeriodKy c) = 1 := by
+  cases c <;> decide
+
 end ClimateScience.Core
