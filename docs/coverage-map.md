@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-climate-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 41. Other Lean work covers 2. Neither covers (the gap) 7. Total 50.
+Counts: Science in Lean covers 45. Other Lean work covers 2. Neither covers (the gap) 3. Total 50.
 
 ## Radiation and the greenhouse effect (8)
 
@@ -82,10 +82,10 @@ Counts: Science in Lean covers 41. Other Lean work covers 2. Neither covers (the
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 44 | Heat wave frequency shift | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 45 | Rainfall intensity scaling | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 46 | Crop yield heat threshold | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 47 | Wildfire weather index | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 44 | Heat wave frequency shift | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-03-wave3, heatWaveBaseDays, heatWaveDaysPerDegree, heatWaveDays, heat_wave_baseline, heat_wave_one_degree, heat_wave_rises, heat_wave_mono, heat_wave_step |
+| 45 | Rainfall intensity scaling | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-03-wave3, rainfallRatePct, rainfallIntensityPct, scaledRainfallHundredths, rainfall_baseline, rainfall_scaled_example, rainfall_intensity_rises, rainfall_mono, rainfall_step |
+| 46 | Crop yield heat threshold | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-03-wave3, cropHeatThreshold, cropYieldLossPerDegree, heatExcess, cropYieldPct, crop_yield_at_threshold, crop_yield_five_above, crop_yield_full_below, crop_yield_antitone, crop_yield_step, crop_yield_le_100 |
+| 47 | Wildfire weather index | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-03-wave3, FireDanger, fireWeatherIndex, fireDangerOf, fireDanger, fire_index_example, fire_danger_high_example, fire_danger_extreme_example, fire_index_mono_dry, fire_index_dry_step, fire_danger_extreme_of_ge, fire_danger_low_of_lt |
 | 48 | Coastal flood level rise | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 49 | Emissions path peak year | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 50 | Overshoot and return path | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |

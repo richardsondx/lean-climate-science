@@ -2500,4 +2500,277 @@ theorem one_cycle_completed (c : OrbitalCycle) :
     cyclesCompleted c (cyclePeriodKy c) = 1 := by
   cases c <;> decide
 
+/-! ## Problem 44: Heat wave frequency shift
+
+Rule: as the climate warms, heat waves become more frequent.
+A region that historically saw about 10 heat wave days per
+year gains more such days as temperatures rise: in the
+textbook model each degree of warming adds 6 heat wave days
+per year, so the yearly count grows steadily with warming
+and heat waves shift from rare events toward regular ones.
+We record warming in whole degrees and days per year.
+-/
+
+/-- Baseline heat wave days per year, with no warming. -/
+def heatWaveBaseDays : Nat := 10
+
+/-- Extra heat wave days per year for each degree of warming. -/
+def heatWaveDaysPerDegree : Nat := 6
+
+/-- Heat wave days per year after `warming` degrees of warming. -/
+def heatWaveDays (warming : Nat) : Nat :=
+  heatWaveBaseDays + heatWaveDaysPerDegree * warming
+
+theorem heat_wave_baseline : heatWaveDays 0 = 10 := by rfl
+
+theorem heat_wave_one_degree : heatWaveDays 1 = 16 := by rfl
+
+theorem heat_wave_two_degrees : heatWaveDays 2 = 22 := by rfl
+
+/-- Three degrees of warming nearly triples the baseline
+count: 28 days against a baseline of 10. -/
+theorem heat_wave_three_degrees : heatWaveDays 3 = 28 := by rfl
+
+/-- Any positive warming strictly raises the heat wave count
+above the baseline: heat waves become more frequent. -/
+theorem heat_wave_rises {w : Nat} (hw : 0 < w) :
+    heatWaveBaseDays < heatWaveDays w := by
+  unfold heatWaveDays heatWaveBaseDays heatWaveDaysPerDegree
+  omega
+
+/-- More warming never gives fewer heat wave days. -/
+theorem heat_wave_mono {a b : Nat} (h : a ≤ b) :
+    heatWaveDays a ≤ heatWaveDays b := by
+  unfold heatWaveDays heatWaveDaysPerDegree
+  omega
+
+/-- Each extra degree of warming adds the same step of
+6 heat wave days per year. -/
+theorem heat_wave_step (w : Nat) :
+    heatWaveDays (w + 1) = heatWaveDays w + 6 := by
+  unfold heatWaveDays heatWaveDaysPerDegree
+  omega
+
+/-! ## Problem 45: Rainfall intensity scaling
+
+Rule: warmer air holds more water vapour, so when rain falls
+it falls harder: extreme rainfall intensity scales up with
+warming at about the Clausius-Clapeyron rate of 7 percent
+per degree. We record the intensity of an extreme rainfall
+event as a percentage index: 100 at the baseline climate,
+rising by 7 points for each degree of warming. A baseline
+event of 50 millimetres therefore scales to 50 times the
+index, in hundredths of a millimetre.
+-/
+
+/-- Rainfall intensity increase in percent per degree of warming. -/
+def rainfallRatePct : Nat := 7
+
+/-- Extreme rainfall intensity index in percent after
+`warming` degrees: 100 at baseline, plus 7 per degree. -/
+def rainfallIntensityPct (warming : Nat) : Nat :=
+  100 + rainfallRatePct * warming
+
+/-- Rainfall amount in hundredths of a millimetre for a
+baseline event of `baseMm` millimetres after `warming`
+degrees: the baseline amount times the intensity index. -/
+def scaledRainfallHundredths (baseMm warming : Nat) : Nat :=
+  baseMm * rainfallIntensityPct warming
+
+theorem rainfall_baseline : rainfallIntensityPct 0 = 100 := by rfl
+
+theorem rainfall_one_degree : rainfallIntensityPct 1 = 107 := by rfl
+
+theorem rainfall_two_degrees : rainfallIntensityPct 2 = 114 := by rfl
+
+/-- A 50 millimetre baseline event scales to 53.5 millimetres
+after one degree of warming: 5350 hundredths. -/
+theorem rainfall_scaled_example : scaledRainfallHundredths 50 1 = 5350 := by rfl
+
+/-- No warming leaves a rainfall event unchanged. -/
+theorem rainfall_scaled_no_warming (baseMm : Nat) :
+    scaledRainfallHundredths baseMm 0 = 100 * baseMm := by
+  unfold scaledRainfallHundredths rainfallIntensityPct rainfallRatePct
+  omega
+
+/-- Any positive warming strictly raises the intensity index
+above the baseline: rain falls harder in a warmer climate. -/
+theorem rainfall_intensity_rises {w : Nat} (hw : 0 < w) :
+    100 < rainfallIntensityPct w := by
+  unfold rainfallIntensityPct rainfallRatePct
+  omega
+
+/-- More warming never gives a lower intensity index. -/
+theorem rainfall_mono {a b : Nat} (h : a ≤ b) :
+    rainfallIntensityPct a ≤ rainfallIntensityPct b := by
+  unfold rainfallIntensityPct rainfallRatePct
+  omega
+
+/-- Each extra degree of warming adds the same intensity
+step of 7 percent: the Clausius-Clapeyron scaling. -/
+theorem rainfall_step (w : Nat) :
+    rainfallIntensityPct (w + 1) = rainfallIntensityPct w + 7 := by
+  unfold rainfallIntensityPct rainfallRatePct
+  omega
+
+/-! ## Problem 46: Crop yield heat threshold
+
+Rule: a crop yields fully while temperatures stay at or below
+a heat threshold, about 30 degrees for a typical cereal, and
+loses yield for every degree above the threshold as heat
+stress damages the growing crop. We record the yield as a
+percentage index: 100 at or below the threshold, falling by
+5 points for each degree above it, and the heat excess as
+the degrees above the threshold, which is zero below it.
+-/
+
+/-- Heat threshold temperature in whole degrees. -/
+def cropHeatThreshold : Nat := 30
+
+/-- Yield points lost for each degree above the threshold. -/
+def cropYieldLossPerDegree : Nat := 5
+
+/-- Degrees of heat stress: how far the temperature sits
+above the threshold, and zero at or below it. -/
+def heatExcess (temp : Nat) : Nat := temp - cropHeatThreshold
+
+/-- Crop yield index in percent at a temperature: 100 minus
+5 points per degree of heat excess. -/
+def cropYieldPct (temp : Nat) : Nat :=
+  100 - cropYieldLossPerDegree * heatExcess temp
+
+theorem crop_yield_at_threshold : cropYieldPct 30 = 100 := by rfl
+
+theorem crop_yield_below_threshold : cropYieldPct 25 = 100 := by rfl
+
+/-- Five degrees above the threshold the yield has fallen
+to 75 percent: a quarter of the crop is lost to heat. -/
+theorem crop_yield_five_above : cropYieldPct 35 = 75 := by rfl
+
+/-- Twenty degrees above the threshold the yield is wiped
+out completely in this model. -/
+theorem crop_yield_wiped_out : cropYieldPct 50 = 0 := by rfl
+
+theorem heat_excess_at_threshold : heatExcess 30 = 0 := by rfl
+
+theorem heat_excess_example : heatExcess 38 = 8 := by rfl
+
+/-- At or below the threshold there is no heat stress and
+the yield is full. -/
+theorem crop_yield_full_below {temp : Nat} (h : temp ≤ cropHeatThreshold) :
+    cropYieldPct temp = 100 := by
+  unfold cropHeatThreshold at h
+  unfold cropYieldPct heatExcess cropHeatThreshold cropYieldLossPerDegree
+  omega
+
+/-- Above the threshold every extra degree costs yield:
+the yield at a hotter temperature never exceeds the yield
+at a cooler one. -/
+theorem crop_yield_antitone {a b : Nat} (h : a ≤ b) :
+    cropYieldPct b ≤ cropYieldPct a := by
+  unfold cropYieldPct heatExcess cropHeatThreshold cropYieldLossPerDegree
+  omega
+
+/-- Each extra degree above the threshold removes exactly
+5 more yield points, while some yield remains to lose. -/
+theorem crop_yield_step {temp : Nat} (h : cropHeatThreshold ≤ temp)
+    (h2 : cropYieldLossPerDegree * heatExcess (temp + 1) ≤ 100) :
+    cropYieldPct (temp + 1) = cropYieldPct temp - 5 := by
+  have hstep : heatExcess (temp + 1) = heatExcess temp + 1 := by
+    unfold heatExcess cropHeatThreshold at *
+    omega
+  have hbound : 5 * (heatExcess temp + 1) ≤ 100 := by
+    have h2' := h2
+    rw [hstep] at h2'
+    exact h2'
+  unfold cropYieldPct cropYieldLossPerDegree
+  rw [hstep]
+  omega
+
+/-- The yield index never exceeds 100 percent. -/
+theorem crop_yield_le_100 (temp : Nat) : cropYieldPct temp ≤ 100 := by
+  unfold cropYieldPct
+  omega
+
+/-! ## Problem 47: Wildfire weather index
+
+Rule: wildfire danger rises with hot, dry, and windy weather.
+A fire weather index combines the three drivers: temperature
+counts once, wind speed counts twice, and each dry day since
+rain counts five times, in the textbook scoring used here.
+The index is then read on a danger scale: below 20 is low,
+20 to 39 is moderate, 40 to 79 is high, and 80 or more is
+extreme. Calm, cool, wet weather scores zero.
+-/
+
+inductive FireDanger where
+  | low | moderate | high | extreme
+  deriving DecidableEq, Repr
+
+/-- Fire weather index for a temperature in whole degrees,
+a wind speed, and a count of dry days since rain:
+temperature plus twice the wind plus five per dry day. -/
+def fireWeatherIndex (temp wind dryDays : Nat) : Nat :=
+  temp + 2 * wind + 5 * dryDays
+
+/-- Danger level for a fire weather index value: low below
+20, moderate from 20, high from 40, extreme from 80. -/
+def fireDangerOf (index : Nat) : FireDanger :=
+  if 80 ≤ index then .extreme
+  else if 40 ≤ index then .high
+  else if 20 ≤ index then .moderate
+  else .low
+
+/-- Danger level for given weather: the level of its index. -/
+def fireDanger (temp wind dryDays : Nat) : FireDanger :=
+  fireDangerOf (fireWeatherIndex temp wind dryDays)
+
+theorem fire_index_calm : fireWeatherIndex 0 0 0 = 0 := by rfl
+
+theorem fire_index_example : fireWeatherIndex 30 10 4 = 70 := by rfl
+
+theorem fire_index_hot_dry : fireWeatherIndex 35 15 6 = 95 := by rfl
+
+theorem fire_danger_low_example : fireDanger 15 0 0 = .low := by decide
+
+theorem fire_danger_moderate_example : fireDanger 25 0 1 = .moderate := by decide
+
+theorem fire_danger_high_example : fireDanger 30 10 4 = .high := by decide
+
+/-- Hot, dry, and windy weather together reach the extreme
+danger level. -/
+theorem fire_danger_extreme_example : fireDanger 35 15 6 = .extreme := by decide
+
+/-- More dry days never lower the fire weather index. -/
+theorem fire_index_mono_dry {temp wind a b : Nat} (h : a ≤ b) :
+    fireWeatherIndex temp wind a ≤ fireWeatherIndex temp wind b := by
+  unfold fireWeatherIndex
+  omega
+
+/-- Stronger wind never lowers the fire weather index. -/
+theorem fire_index_mono_wind {temp a b dryDays : Nat} (h : a ≤ b) :
+    fireWeatherIndex temp a dryDays ≤ fireWeatherIndex temp b dryDays := by
+  unfold fireWeatherIndex
+  omega
+
+/-- Each extra dry day adds exactly 5 points to the index. -/
+theorem fire_index_dry_step (temp wind dryDays : Nat) :
+    fireWeatherIndex temp wind (dryDays + 1)
+      = fireWeatherIndex temp wind dryDays + 5 := by
+  unfold fireWeatherIndex
+  omega
+
+/-- An index of 80 or more is always extreme danger. -/
+theorem fire_danger_extreme_of_ge {index : Nat} (h : 80 ≤ index) :
+    fireDangerOf index = .extreme := by
+  unfold fireDangerOf
+  rw [if_pos h]
+
+/-- An index below 20 is always low danger. -/
+theorem fire_danger_low_of_lt {index : Nat} (h : index < 20) :
+    fireDangerOf index = .low := by
+  unfold fireDangerOf
+  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+
+
 end ClimateScience.Core
