@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-climate-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 13. Other Lean work covers 2. Neither covers (the gap) 35. Total 50.
+Counts: Science in Lean covers 17. Other Lean work covers 2. Neither covers (the gap) 31. Total 50.
 
 ## Radiation and the greenhouse effect (8)
 
@@ -26,15 +26,15 @@ Counts: Science in Lean covers 13. Other Lean work covers 2. Neither covers (the
 | 10 | Adiabatic lapse rate | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave3, dryLapseTenthsPerKm, envLapseTenthsPerKm, lapseDropTenths, tempTenthsAt, dry_cools_faster, temp_falls_with_height, lapse_drop_mono |
 | 11 | Hadley cell direction | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave3, verticalMotionSign, surfaceFlowSign, hadley_rises_at_equator, hadley_sinks_at_thirty, hadley_cell_signs |
 | 12 | Jet stream from temperature gradient | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave3, jetSpeed, jet_none_no_gradient, jet_pos, jet_mono, jet_doubling, jet_step |
-| 13 | Monsoon reversal | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 14 | Storm track shift | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 15 | Humidity capacity with warming, Clausius-Clapeyron | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 13 | Monsoon reversal | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave4, MonsoonSeason, monsoonWindSign, landSeaDiffSign, monsoon_summer_onshore, monsoon_winter_offshore, monsoon_reversal, monsoon_wind_nonzero |
+| 14 | Storm track shift | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave4, stormTrackBaseLat, stormTrackShiftPerDegree, stormTrackLat, storm_track_no_warming, storm_track_one_degree, storm_track_mono, storm_track_poleward, storm_track_step |
+| 15 | Humidity capacity with warming, Clausius-Clapeyron | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave4, humidityCapacityRatePct, humidityCapacityPct, humidity_capacity_baseline, humidity_capacity_one_degree, humidity_capacity_cc_rate, humidity_capacity_mono, humidity_capacity_rises, humidity_capacity_step |
 
 ## Oceans and ice (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 16 | Ocean heat uptake share | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 16 | Ocean heat uptake share | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave4, oceanHeatSharePct, landHeatSharePct, iceHeatSharePct, airHeatSharePct, oceanHeatUptake, nonOceanHeatUptake, ocean_share_value, heat_shares_sum, ocean_share_dominates, ocean_plus_non_ocean, ocean_uptake_mono |
 | 17 | Thermohaline circulation path | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 18 | Sea ice albedo loop | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 19 | Ice sheet mass balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
