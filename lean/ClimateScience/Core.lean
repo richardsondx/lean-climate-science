@@ -699,4 +699,272 @@ theorem ocean_uptake_mono {a b : Nat} (h : a ≤ b) :
   unfold oceanHeatUptake oceanHeatSharePct
   omega
 
+/-! ## Problem 17: Thermohaline circulation path
+
+Rule: the thermohaline circulation is a closed overturning loop.
+Surface water sinks in the North Atlantic, forming deep water,
+flows south at depth through the Atlantic, upwells in the
+Southern Ocean, and returns at the surface through the Pacific.
+We record the four textbook stations in loop order, with an
+order index 0 to 3, a depth in kilometres (deep on the sinking
+and deep flow legs, surface on the upwelling and return legs),
+and the next station on the loop, which wraps back to the start.
+-/
+
+inductive ThermoStation where
+  | northAtlantic | atlanticDeep | southernOcean | pacificSurface
+  deriving DecidableEq, Repr
+
+/-- Position of a station on the circulation loop, starting at 0. -/
+def stationIndex : ThermoStation → Nat
+  | .northAtlantic => 0
+  | .atlanticDeep => 1
+  | .southernOcean => 2
+  | .pacificSurface => 3
+
+/-- Depth of a station in kilometres, textbook values: the
+sinking and deep flow legs run at 3 km, the upwelled and
+returning water runs at the surface. -/
+def stationDepthKm : ThermoStation → Nat
+  | .northAtlantic => 3
+  | .atlanticDeep => 3
+  | .southernOcean => 0
+  | .pacificSurface => 0
+
+/-- The next station on the loop: deep water formed in the North
+Atlantic flows south, upwells in the Southern Ocean, returns at
+the surface through the Pacific, and sinks again. -/
+def nextStation : ThermoStation → ThermoStation
+  | .northAtlantic => .atlanticDeep
+  | .atlanticDeep => .southernOcean
+  | .southernOcean => .pacificSurface
+  | .pacificSurface => .northAtlantic
+
+theorem thermo_sinks_in_north_atlantic :
+    stationDepthKm .northAtlantic = 3 ∧ stationIndex .northAtlantic = 0 := by
+  exact ⟨by rfl, by rfl⟩
+
+theorem thermo_path_order :
+    stationIndex .northAtlantic < stationIndex .atlanticDeep ∧
+    stationIndex .atlanticDeep < stationIndex .southernOcean ∧
+    stationIndex .southernOcean < stationIndex .pacificSurface := by
+  exact ⟨by decide, by decide, by decide⟩
+
+/-- Each step along the loop, before the wrap, advances the
+order index by exactly one. -/
+theorem thermo_next_advances (s : ThermoStation)
+    (h : s ≠ .pacificSurface) :
+    stationIndex (nextStation s) = stationIndex s + 1 := by
+  cases s <;> simp_all [nextStation, stationIndex]
+
+/-- The deep legs run strictly deeper than the surface legs. -/
+theorem thermo_deep_above_surface :
+    stationDepthKm .southernOcean < stationDepthKm .atlanticDeep ∧
+    stationDepthKm .pacificSurface < stationDepthKm .northAtlantic := by
+  exact ⟨by decide, by decide⟩
+
+/-- Upwelling: the step from the deep Atlantic leg to the
+Southern Ocean rises from 3 km to the surface. -/
+theorem thermo_upwells_in_southern_ocean :
+    nextStation .atlanticDeep = .southernOcean ∧
+    stationDepthKm (nextStation .atlanticDeep) = 0 := by
+  exact ⟨by rfl, by rfl⟩
+
+/-- The loop is closed: four steps from any station return to
+that station. -/
+theorem thermo_loop_closed (s : ThermoStation) :
+    nextStation (nextStation (nextStation (nextStation s))) = s := by
+  cases s <;> rfl
+
+/-! ## Problem 18: Sea ice albedo loop
+
+Rule: sea ice is bright and open water is dark. Ice cover sets
+the surface albedo: full ice cover gives an albedo of about
+60 percent, open water about 10 percent. Melting ice lowers
+the albedo, so more sunlight is absorbed, which warms the
+surface and melts more ice: the loop is amplifying.
+We record albedo in tenths of a percent, as a linear mix
+between open water (100) and full ice (600): each point of
+ice cover adds 5 tenths. Absorbed sunlight is recorded in
+the same tenths, as 1000 minus the albedo.
+-/
+
+/-- Albedo in tenths of a percent for an ice cover in percent:
+100 for open water, plus 5 per point of ice cover. -/
+def iceAlbedoTenths (icePct : Nat) : Nat := 100 + 5 * icePct
+
+/-- Absorbed sunlight in tenths of a percent for an ice cover
+in percent: what is not reflected is absorbed. -/
+def iceAbsorbedTenths (icePct : Nat) : Nat := 1000 - iceAlbedoTenths icePct
+
+/-- One melt step: a warming step that removes 10 points of
+ice cover. -/
+def meltStep (icePct : Nat) : Nat := icePct - 10
+
+theorem ice_albedo_open_water : iceAlbedoTenths 0 = 100 := by rfl
+
+theorem ice_albedo_full_ice : iceAlbedoTenths 100 = 600 := by rfl
+
+theorem ice_absorbed_open_water : iceAbsorbedTenths 0 = 900 := by rfl
+
+theorem ice_absorbed_full_ice : iceAbsorbedTenths 100 = 400 := by rfl
+
+/-- More ice cover never lowers the albedo. -/
+theorem ice_albedo_mono {a b : Nat} (h : a ≤ b) :
+    iceAlbedoTenths a ≤ iceAlbedoTenths b := by
+  unfold iceAlbedoTenths
+  omega
+
+/-- More ice cover never raises absorption, for covers of at
+most 100 percent. -/
+theorem ice_absorbed_antitone {a b : Nat} (ha : a ≤ 100) (hb : b ≤ 100)
+    (h : a ≤ b) : iceAbsorbedTenths b ≤ iceAbsorbedTenths a := by
+  unfold iceAbsorbedTenths iceAlbedoTenths
+  omega
+
+/-- One melt step from a cover of at least 10 percent drops
+the albedo by exactly 50 tenths (5 percent). -/
+theorem melt_step_albedo_drop {ice : Nat} (h : 10 ≤ ice) :
+    iceAlbedoTenths (meltStep ice) = iceAlbedoTenths ice - 50 := by
+  unfold meltStep iceAlbedoTenths
+  omega
+
+/-- One melt step strictly raises absorption, for a cover
+between 10 and 100 percent: the loop amplifies. -/
+theorem melt_step_absorption_rises {ice : Nat}
+    (hlo : 10 ≤ ice) (hhi : ice ≤ 100) :
+    iceAbsorbedTenths ice < iceAbsorbedTenths (meltStep ice) := by
+  unfold iceAbsorbedTenths meltStep iceAlbedoTenths
+  omega
+
+/-- Melting all the ice more than doubles absorption: open
+water absorbs 900 tenths against 400 under full ice. -/
+theorem ice_loop_amplifies : 2 * iceAbsorbedTenths 100 < iceAbsorbedTenths 0 := by
+  decide
+
+/-! ## Problem 19: Ice sheet mass balance
+
+Rule: an ice sheet gains mass from snowfall accumulation and
+loses mass by surface melt (ablation) and by calving of ice
+into the ocean. The mass balance is accumulation minus
+ablation minus calving, in the same mass units. A zero balance
+is a sheet in equilibrium, a negative balance is a shrinking
+sheet, and a shrinking sheet adds water to the ocean, raising
+sea level. We record the balance as a signed value so losses
+below zero are representable.
+-/
+
+/-- Mass balance of an ice sheet: accumulation minus ablation
+minus calving, as a signed value in mass units. -/
+def massBalance (accumulation ablation calving : Nat) : Int :=
+  (accumulation : Int) - (ablation : Int) - (calving : Int)
+
+/-- Total mass loss of an ice sheet: ablation plus calving. -/
+def totalOutflow (ablation calving : Nat) : Nat := ablation + calving
+
+/-- Sea level contribution in tenths of a millimetre for a
+mass balance: each unit of net loss adds one tenth, each unit
+of net gain removes one tenth, a balanced sheet adds nothing. -/
+def seaLevelFromBalance (balance : Int) : Int := -balance
+
+theorem mass_balance_balanced_example : massBalance 500 300 200 = 0 := by
+  unfold massBalance
+  rfl
+
+theorem mass_balance_loss_example : massBalance 400 300 200 = -100 := by
+  unfold massBalance
+  rfl
+
+theorem mass_balance_gain_example : massBalance 600 300 200 = 100 := by
+  unfold massBalance
+  rfl
+
+/-- Balance plus total outflow recovers the accumulation:
+nothing is created or lost in the accounting. -/
+theorem mass_balance_accounting (acc abl calv : Nat) :
+    massBalance acc abl calv + (totalOutflow abl calv : Int)
+      = (acc : Int) := by
+  unfold massBalance totalOutflow
+  omega
+
+/-- The sheet loses mass exactly when outflow exceeds
+accumulation. -/
+theorem mass_balance_negative_iff (acc abl calv : Nat) :
+    massBalance acc abl calv < 0 ↔ acc < totalOutflow abl calv := by
+  unfold massBalance totalOutflow
+  omega
+
+/-- More accumulation never lowers the balance, with the
+losses held fixed. -/
+theorem mass_balance_mono_acc {a b abl calv : Nat} (h : a ≤ b) :
+    massBalance a abl calv ≤ massBalance b abl calv := by
+  unfold massBalance
+  omega
+
+/-- A shrinking sheet raises sea level, a growing sheet
+lowers it, and a balanced sheet leaves it unchanged. -/
+theorem sea_level_from_loss : seaLevelFromBalance (massBalance 400 300 200) = 100 := by
+  unfold seaLevelFromBalance massBalance
+  rfl
+
+theorem sea_level_signs :
+    0 < seaLevelFromBalance (-100 : Int) ∧
+    seaLevelFromBalance (100 : Int) < 0 ∧
+    seaLevelFromBalance (0 : Int) = 0 := by
+  unfold seaLevelFromBalance
+  omega
+
+/-! ## Problem 20: Sea level from thermal expansion
+
+Rule: seawater expands as it warms, so warming the ocean
+raises sea level even with no added water (the thermosteric
+effect). For a reference water column 1000 metres deep, the
+thermal expansion coefficient of seawater gives a rise of
+about 200 millimetres per degree of warming. We record the
+warming in tenths of a degree and the rise in tenths of a
+millimetre, so each tenth of a degree adds 200 tenths of a
+millimetre (20 millimetres) of rise for the reference column.
+-/
+
+/-- Steric sea level rise in tenths of a millimetre per tenth
+of a degree of warming, for the 1000 metre reference column. -/
+def stericRisePerTenthDegree : Nat := 200
+
+/-- Steric sea level rise in tenths of a millimetre after a
+warming recorded in tenths of a degree. -/
+def stericRiseTenthsMm (warmingTenths : Nat) : Nat :=
+  stericRisePerTenthDegree * warmingTenths
+
+theorem steric_rise_no_warming : stericRiseTenthsMm 0 = 0 := by rfl
+
+theorem steric_rise_one_tenth : stericRiseTenthsMm 1 = 200 := by rfl
+
+/-- One full degree of warming raises sea level by 2000
+tenths of a millimetre, that is 200 millimetres. -/
+theorem steric_rise_one_degree : stericRiseTenthsMm 10 = 2000 := by rfl
+
+/-- Any positive warming gives a positive steric rise:
+warming the ocean always raises sea level by expansion. -/
+theorem steric_rise_pos {w : Nat} (hw : 0 < w) : 0 < stericRiseTenthsMm w := by
+  unfold stericRiseTenthsMm stericRisePerTenthDegree
+  omega
+
+/-- More warming never gives less steric rise. -/
+theorem steric_rise_mono {a b : Nat} (h : a ≤ b) :
+    stericRiseTenthsMm a ≤ stericRiseTenthsMm b := by
+  unfold stericRiseTenthsMm stericRisePerTenthDegree
+  omega
+
+/-- Each extra tenth of a degree adds the same rise step. -/
+theorem steric_rise_step (w : Nat) :
+    stericRiseTenthsMm (w + 1) = stericRiseTenthsMm w + 200 := by
+  unfold stericRiseTenthsMm stericRisePerTenthDegree
+  omega
+
+/-- Doubling the warming doubles the steric rise. -/
+theorem steric_rise_doubling (w : Nat) :
+    stericRiseTenthsMm (2 * w) = 2 * stericRiseTenthsMm w := by
+  unfold stericRiseTenthsMm stericRisePerTenthDegree
+  omega
+
 end ClimateScience.Core
