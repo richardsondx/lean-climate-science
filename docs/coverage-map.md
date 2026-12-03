@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-climate-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 17. Other Lean work covers 2. Neither covers (the gap) 31. Total 50.
+Counts: Science in Lean covers 21. Other Lean work covers 2. Neither covers (the gap) 27. Total 50.
 
 ## Radiation and the greenhouse effect (8)
 
@@ -35,10 +35,10 @@ Counts: Science in Lean covers 17. Other Lean work covers 2. Neither covers (the
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
 | 16 | Ocean heat uptake share | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave4, oceanHeatSharePct, landHeatSharePct, iceHeatSharePct, airHeatSharePct, oceanHeatUptake, nonOceanHeatUptake, ocean_share_value, heat_shares_sum, ocean_share_dominates, ocean_plus_non_ocean, ocean_uptake_mono |
-| 17 | Thermohaline circulation path | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 18 | Sea ice albedo loop | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 19 | Ice sheet mass balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 20 | Sea level from thermal expansion | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 17 | Thermohaline circulation path | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, ThermoStation, stationIndex, stationDepthKm, nextStation, thermo_path_order, thermo_next_advances, thermo_upwells_in_southern_ocean, thermo_loop_closed |
+| 18 | Sea ice albedo loop | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, iceAlbedoTenths, iceAbsorbedTenths, meltStep, ice_albedo_full_ice, ice_albedo_mono, ice_absorbed_antitone, melt_step_absorption_rises, ice_loop_amplifies |
+| 19 | Ice sheet mass balance | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, massBalance, totalOutflow, seaLevelFromBalance, mass_balance_accounting, mass_balance_negative_iff, mass_balance_mono_acc, sea_level_from_loss |
+| 20 | Sea level from thermal expansion | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, stericRisePerTenthDegree, stericRiseTenthsMm, steric_rise_one_degree, steric_rise_pos, steric_rise_mono, steric_rise_step, steric_rise_doubling |
 | 21 | Ocean acidification pH step | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 22 | El Nino warm phase pattern | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 
