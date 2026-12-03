@@ -1312,4 +1312,326 @@ theorem ocean_carbon_uptake_mono {a b capacity : Nat} (h : a ≤ b) :
   unfold oceanCarbonUptake
   omega
 
+/-! ## Problem 26: Soil carbon residence time
+
+Rule: the residence time of carbon in soil is the soil carbon
+stock divided by the rate at which carbon leaves the soil.
+Textbook values put the global soil carbon stock near 1500
+gigatonnes of carbon and the yearly outflow near 60 gigatonnes
+per year, giving a residence time of 25 years. In this recorded
+form the outflow times the residence time recovers the stock,
+and the stock left after `y` years of outflow at the constant
+rate is the stock minus `60 * y`, reaching zero at 25 years.
+-/
+
+/-- Soil carbon stock in gigatonnes of carbon, textbook value. -/
+def soilCarbonStockGt : Nat := 1500
+
+/-- Soil carbon outflow in gigatonnes of carbon per year. -/
+def soilOutflowGtPerYear : Nat := 60
+
+/-- Residence time of soil carbon in years: stock over outflow. -/
+def soilResidenceYears : Nat := 25
+
+/-- Carbon drained from the soil after `years` years of outflow
+at the constant textbook rate. -/
+def soilDrainedAfter (years : Nat) : Nat := soilOutflowGtPerYear * years
+
+/-- Soil carbon stock remaining after `years` years of outflow. -/
+def soilRemainingAfter (years : Nat) : Nat :=
+  soilCarbonStockGt - soilDrainedAfter years
+
+theorem soil_residence_value : soilResidenceYears = 25 := by rfl
+
+/-- Outflow times residence time recovers the whole stock:
+the residence time is exactly stock divided by outflow. -/
+theorem soil_residence_accounting :
+    soilOutflowGtPerYear * soilResidenceYears = soilCarbonStockGt := by rfl
+
+theorem soil_drained_no_years : soilDrainedAfter 0 = 0 := by rfl
+
+theorem soil_drained_one_year : soilDrainedAfter 1 = 60 := by rfl
+
+/-- After one residence time the whole stock has drained. -/
+theorem soil_drained_at_residence :
+    soilDrainedAfter soilResidenceYears = soilCarbonStockGt := by rfl
+
+/-- Nothing of the stock remains after one residence time. -/
+theorem soil_remaining_at_residence :
+    soilRemainingAfter soilResidenceYears = 0 := by rfl
+
+theorem soil_remaining_at_start : soilRemainingAfter 0 = 1500 := by rfl
+
+/-- More years of outflow never drain less carbon. -/
+theorem soil_drained_mono {a b : Nat} (h : a ≤ b) :
+    soilDrainedAfter a ≤ soilDrainedAfter b := by
+  unfold soilDrainedAfter soilOutflowGtPerYear
+  omega
+
+/-- Each extra year drains the same outflow step. -/
+theorem soil_drained_step (y : Nat) :
+    soilDrainedAfter (y + 1) = soilDrainedAfter y + 60 := by
+  unfold soilDrainedAfter soilOutflowGtPerYear
+  omega
+
+/-- Before the residence time some stock still remains. -/
+theorem soil_remaining_pos_before_residence {y : Nat}
+    (h : y < soilResidenceYears) : 0 < soilRemainingAfter y := by
+  unfold soilRemainingAfter soilDrainedAfter soilCarbonStockGt
+    soilOutflowGtPerYear soilResidenceYears at *
+  omega
+
+/-! ## Problem 27: Methane lifetime decay
+
+Rule: methane is removed from the atmosphere with a lifetime
+of about 12 years. Decay is exponential: after one lifetime
+about 37 percent of a methane pulse remains (the recorded
+form of `1 / e`), after two lifetimes about 13 percent, and
+the amount never rises. We record the remaining percentage
+after `n` lifetimes by repeated steps of 37 per 100, and the
+elapsed years as 12 per lifetime.
+-/
+
+/-- Methane lifetime in years, rounded textbook value. -/
+def methaneLifetimeYears : Nat := 12
+
+/-- Percentage of a methane pulse remaining after `n`
+lifetimes: 100 at the start, then 37 per 100 at each step. -/
+def methaneRemainingPct : Nat → Nat
+  | 0 => 100
+  | n + 1 => methaneRemainingPct n * 37 / 100
+
+/-- Elapsed years after `n` methane lifetimes. -/
+def methaneYearsAfter (lifetimes : Nat) : Nat :=
+  methaneLifetimeYears * lifetimes
+
+theorem methane_remaining_start : methaneRemainingPct 0 = 100 := by rfl
+
+/-- After one lifetime about 37 percent remains. -/
+theorem methane_remaining_one_lifetime : methaneRemainingPct 1 = 37 := by rfl
+
+/-- After two lifetimes about 13 percent remains. -/
+theorem methane_remaining_two_lifetimes : methaneRemainingPct 2 = 13 := by
+  decide
+
+theorem methane_lifetime_value : methaneLifetimeYears = 12 := by rfl
+
+theorem methane_years_one_lifetime : methaneYearsAfter 1 = 12 := by rfl
+
+theorem methane_years_two_lifetimes : methaneYearsAfter 2 = 24 := by rfl
+
+/-- The remaining percentage never exceeds the starting 100. -/
+theorem methane_remaining_le_start (n : Nat) :
+    methaneRemainingPct n ≤ 100 := by
+  induction n with
+  | zero =>
+    show (100 : Nat) ≤ 100
+    omega
+  | succ k ih =>
+    show methaneRemainingPct k * 37 / 100 ≤ 100
+    omega
+
+/-- Decay never raises the remaining percentage: each extra
+lifetime leaves at most as much methane as before. -/
+theorem methane_remaining_antitone_step (n : Nat) :
+    methaneRemainingPct (n + 1) ≤ methaneRemainingPct n := by
+  show methaneRemainingPct n * 37 / 100 ≤ methaneRemainingPct n
+  have h := methane_remaining_le_start n
+  omega
+
+/-- The first lifetime already removes most of the pulse:
+the remaining percentage falls from 100 to 37. -/
+theorem methane_decay_first_lifetime :
+    methaneRemainingPct 1 < methaneRemainingPct 0 := by decide
+
+/-- More lifetimes never mean fewer elapsed years. -/
+theorem methane_years_mono {a b : Nat} (h : a ≤ b) :
+    methaneYearsAfter a ≤ methaneYearsAfter b := by
+  unfold methaneYearsAfter methaneLifetimeYears
+  omega
+
+/-- Each extra lifetime adds the same 12 year step. -/
+theorem methane_years_step (n : Nat) :
+    methaneYearsAfter (n + 1) = methaneYearsAfter n + 12 := by
+  unfold methaneYearsAfter methaneLifetimeYears
+  omega
+
+/-! ## Problem 28: Carbon budget for a temperature limit
+
+Rule: warming is about proportional to total cumulative
+carbon emissions (the transient climate response to cumulative
+emissions). In the recorded form each tenth of a degree of
+warming corresponds to 200 gigatonnes of cumulative emissions,
+so the carbon budget for a temperature limit in tenths of a
+degree is 200 times the limit: 3000 gigatonnes for 1.5 degrees
+and 4000 gigatonnes for 2 degrees. The remaining budget is the
+budget minus the emissions already spent.
+-/
+
+/-- Cumulative emissions in gigatonnes per tenth of a degree
+of warming, recorded transient response value. -/
+def emissionsPerTenthDegreeGt : Nat := 200
+
+/-- Carbon budget in gigatonnes for a temperature limit
+recorded in tenths of a degree. -/
+def carbonBudgetGt (limitTenths : Nat) : Nat :=
+  emissionsPerTenthDegreeGt * limitTenths
+
+/-- Remaining carbon budget in gigatonnes after emissions
+already spent, for a temperature limit in tenths of a degree. -/
+def remainingCarbonBudgetGt (limitTenths emitted : Nat) : Nat :=
+  carbonBudgetGt limitTenths - emitted
+
+/-- A cumulative emission stays within the budget for a limit
+when it does not exceed that limit's budget. -/
+def withinCarbonBudget (limitTenths emitted : Nat) : Prop :=
+  emitted ≤ carbonBudgetGt limitTenths
+
+theorem carbon_budget_no_limit : carbonBudgetGt 0 = 0 := by rfl
+
+/-- The budget for a 1.5 degree limit is 3000 gigatonnes. -/
+theorem carbon_budget_one_five : carbonBudgetGt 15 = 3000 := by rfl
+
+/-- The budget for a 2 degree limit is 4000 gigatonnes. -/
+theorem carbon_budget_two_degrees : carbonBudgetGt 20 = 4000 := by rfl
+
+/-- A higher temperature limit never gives a smaller budget. -/
+theorem carbon_budget_mono {a b : Nat} (h : a ≤ b) :
+    carbonBudgetGt a ≤ carbonBudgetGt b := by
+  unfold carbonBudgetGt emissionsPerTenthDegreeGt
+  omega
+
+/-- Each extra tenth of a degree of limit adds the same
+200 gigatonne budget step. -/
+theorem carbon_budget_step (limit : Nat) :
+    carbonBudgetGt (limit + 1) = carbonBudgetGt limit + 200 := by
+  unfold carbonBudgetGt emissionsPerTenthDegreeGt
+  omega
+
+/-- Doubling the temperature limit doubles the budget. -/
+theorem carbon_budget_doubling (limit : Nat) :
+    carbonBudgetGt (2 * limit) = 2 * carbonBudgetGt limit := by
+  unfold carbonBudgetGt emissionsPerTenthDegreeGt
+  omega
+
+theorem remaining_budget_full (limit : Nat) :
+    remainingCarbonBudgetGt limit 0 = carbonBudgetGt limit := by
+  unfold remainingCarbonBudgetGt
+  omega
+
+/-- Spent emissions plus the remaining budget recover the
+whole budget, as long as spending stayed within the budget. -/
+theorem remaining_budget_accounting {limit emitted : Nat}
+    (h : emitted ≤ carbonBudgetGt limit) :
+    emitted + remainingCarbonBudgetGt limit emitted
+      = carbonBudgetGt limit := by
+  unfold remainingCarbonBudgetGt
+  omega
+
+/-- Spending exactly the budget stays within the budget, and
+any spending above it does not. -/
+theorem within_budget_at_budget (limit : Nat) :
+    withinCarbonBudget limit (carbonBudgetGt limit) := by
+  unfold withinCarbonBudget
+  omega
+
+theorem over_budget_not_within {limit emitted : Nat}
+    (h : carbonBudgetGt limit < emitted) :
+    ¬ withinCarbonBudget limit emitted := by
+  unfold withinCarbonBudget
+  omega
+
+/-- No emissions are within any budget, and the full 1.5 degree
+budget is within the 2 degree budget. -/
+theorem budget_examples :
+    withinCarbonBudget 15 0 ∧ withinCarbonBudget 20 (carbonBudgetGt 15) := by
+  exact ⟨by unfold withinCarbonBudget; omega,
+    by unfold withinCarbonBudget; have h := carbon_budget_mono (by decide : 15 ≤ 20); omega⟩
+
+/-! ## Problem 29: Removal accounting balance
+
+Rule: net emissions are gross emissions minus carbon removals.
+Removals from nature based and engineered routes add up to the
+total removal. When removals equal gross emissions the net is
+zero (net zero), when removals exceed gross emissions the net
+is negative, and the accounting always balances: net plus
+removals recovers gross emissions. We record amounts as signed
+values in gigatonnes so a negative net is representable.
+-/
+
+/-- Total removals: nature based removals plus engineered
+removals, in gigatonnes. -/
+def totalRemovalsGt (nature engineered : Nat) : Nat :=
+  nature + engineered
+
+/-- Net emissions in gigatonnes: gross emissions minus total
+removals, as a signed value. -/
+def netEmissionsGt (gross nature engineered : Nat) : Int :=
+  (gross : Int) - (totalRemovalsGt nature engineered : Int)
+
+theorem removals_total_value : totalRemovalsGt 30 20 = 50 := by rfl
+
+theorem net_emissions_example : netEmissionsGt 100 30 20 = 50 := by
+  unfold netEmissionsGt totalRemovalsGt
+  rfl
+
+/-- Net zero: removals that match gross emissions give a
+net of exactly zero. -/
+theorem net_zero_example : netEmissionsGt 50 30 20 = 0 := by
+  unfold netEmissionsGt totalRemovalsGt
+  rfl
+
+/-- Removals above gross emissions give a negative net:
+the system removes carbon on balance. -/
+theorem net_negative_example : netEmissionsGt 40 30 20 = -10 := by
+  unfold netEmissionsGt totalRemovalsGt
+  rfl
+
+/-- The accounting balances: net emissions plus total
+removals recover gross emissions. -/
+theorem removal_accounting_balance (gross nature engineered : Nat) :
+    netEmissionsGt gross nature engineered
+        + (totalRemovalsGt nature engineered : Int)
+      = (gross : Int) := by
+  unfold netEmissionsGt totalRemovalsGt
+  omega
+
+/-- The net is zero exactly when total removals equal gross
+emissions. -/
+theorem net_zero_iff (gross nature engineered : Nat) :
+    netEmissionsGt gross nature engineered = 0
+      ↔ totalRemovalsGt nature engineered = gross := by
+  unfold netEmissionsGt totalRemovalsGt
+  omega
+
+/-- The net is negative exactly when removals exceed gross
+emissions. -/
+theorem net_negative_iff (gross nature engineered : Nat) :
+    netEmissionsGt gross nature engineered < 0
+      ↔ gross < totalRemovalsGt nature engineered := by
+  unfold netEmissionsGt totalRemovalsGt
+  omega
+
+/-- More gross emissions never lower the net, with the
+removals held fixed. -/
+theorem net_emissions_mono_gross {a b nature engineered : Nat}
+    (h : a ≤ b) :
+    netEmissionsGt a nature engineered ≤ netEmissionsGt b nature engineered := by
+  unfold netEmissionsGt totalRemovalsGt
+  omega
+
+/-- More removals never raise the net, with gross emissions
+held fixed. -/
+theorem net_emissions_antitone_removals {gross n1 n2 engineered : Nat}
+    (h : n1 ≤ n2) :
+    netEmissionsGt gross n2 engineered ≤ netEmissionsGt gross n1 engineered := by
+  unfold netEmissionsGt totalRemovalsGt
+  omega
+
+/-- No removals leave the net equal to gross emissions. -/
+theorem net_no_removals (gross : Nat) :
+    netEmissionsGt gross 0 0 = (gross : Int) := by
+  unfold netEmissionsGt totalRemovalsGt
+  simp
+
 end ClimateScience.Core
