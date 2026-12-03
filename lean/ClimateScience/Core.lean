@@ -1919,4 +1919,245 @@ theorem spinup_years_step (n : Nat) :
   unfold spinUpYearsAfter
   omega
 
+/-! ## Problem 36: Downscaling adds no new data
+
+Rule: downscaling takes a coarse model field and fills in a
+finer grid by interpolation between the coarse values. The
+fine grid has more cells, but every fine value is computed
+from the coarse values, so the number of independent data
+values is unchanged: interpolation creates no new information.
+We record a coarse field by its two endpoint values, the
+downscaled field by the endpoints and their midpoint, and the
+independent data count by the coarse cell count.
+-/
+
+/-- Number of fine cells produced from `coarse` coarse cells
+at refinement factor `factor`: the grid gets finer. -/
+def fineCellCount (coarse factor : Nat) : Nat := coarse * factor
+
+/-- Number of independent data values after downscaling:
+exactly the coarse count, whatever the refinement factor. -/
+def independentDataCount (coarse factor : Nat) : Nat := coarse
+
+/-- Interpolated midpoint between two coarse values. -/
+def interpolatedMidpoint (a b : Nat) : Nat := (a + b) / 2
+
+theorem fine_cells_example : fineCellCount 4 3 = 12 := by rfl
+
+theorem independent_data_example : independentDataCount 4 3 = 4 := by rfl
+
+/-- Downscaling adds no new data: the independent data count
+after refinement equals the coarse data count. -/
+theorem downscaling_adds_no_new_data (coarse _factor : Nat) :
+    independentDataCount coarse _factor = coarse := by rfl
+
+/-- The fine grid never has fewer cells than the independent
+data it carries, for a refinement factor of at least one. -/
+theorem independent_le_fine {coarse factor : Nat} (hf : 1 ≤ factor) :
+    independentDataCount coarse factor ≤ fineCellCount coarse factor := by
+  unfold independentDataCount fineCellCount
+  calc coarse = coarse * 1 := by rw [Nat.mul_one]
+    _ ≤ coarse * factor := Nat.mul_le_mul_left coarse hf
+
+theorem midpoint_of_equal (a : Nat) : interpolatedMidpoint a a = a := by
+  unfold interpolatedMidpoint
+  omega
+
+theorem midpoint_example : interpolatedMidpoint 10 20 = 15 := by rfl
+
+/-- The interpolated midpoint lies between its two coarse
+endpoint values: it carries no value outside their range. -/
+theorem midpoint_between {a b : Nat} (h : a ≤ b) :
+    a ≤ interpolatedMidpoint a b ∧ interpolatedMidpoint a b ≤ b := by
+  unfold interpolatedMidpoint
+  omega
+
+/-- A larger coarse endpoint never lowers the midpoint. -/
+theorem midpoint_mono {a b c : Nat} (h : b ≤ c) :
+    interpolatedMidpoint a b ≤ interpolatedMidpoint a c := by
+  unfold interpolatedMidpoint
+  omega
+
+/-! ## Problem 37: Ice core carbon dioxide and temperature link
+
+Rule: ice cores record past air in bubbles and past temperature
+in the ice. Across the recorded steps from a glacial state,
+carbon dioxide and temperature rise together: each step adds
+10 parts per million of carbon dioxide and 8 tenths of a degree
+of temperature offset above the glacial value. We record the
+glacial carbon dioxide level as 180 parts per million and count
+temperature as an offset in tenths of a degree above glacial.
+-/
+
+/-- Carbon dioxide in parts per million after `step` recorded
+ice core steps above the glacial state: 180 plus 10 per step. -/
+def iceCoreCo2Ppm (step : Nat) : Nat := 180 + 10 * step
+
+/-- Temperature offset in tenths of a degree above the glacial
+value after `step` recorded ice core steps: 8 per step. -/
+def iceCoreTempOffsetTenths (step : Nat) : Nat := 8 * step
+
+theorem ice_core_co2_glacial : iceCoreCo2Ppm 0 = 180 := by rfl
+
+theorem ice_core_co2_ten_steps : iceCoreCo2Ppm 10 = 280 := by rfl
+
+theorem ice_core_temp_glacial : iceCoreTempOffsetTenths 0 = 0 := by rfl
+
+theorem ice_core_temp_ten_steps : iceCoreTempOffsetTenths 10 = 80 := by rfl
+
+/-- The recorded link: five times the temperature offset is
+four times the carbon dioxide rise above the glacial level. -/
+theorem ice_core_co2_temp_link (step : Nat) :
+    5 * iceCoreTempOffsetTenths step = 4 * (iceCoreCo2Ppm step - 180) := by
+  unfold iceCoreTempOffsetTenths iceCoreCo2Ppm
+  omega
+
+/-- More steps never give less carbon dioxide. -/
+theorem ice_core_co2_mono {a b : Nat} (h : a ≤ b) :
+    iceCoreCo2Ppm a ≤ iceCoreCo2Ppm b := by
+  unfold iceCoreCo2Ppm
+  omega
+
+/-- More steps never give a smaller temperature offset. -/
+theorem ice_core_temp_mono {a b : Nat} (h : a ≤ b) :
+    iceCoreTempOffsetTenths a ≤ iceCoreTempOffsetTenths b := by
+  unfold iceCoreTempOffsetTenths
+  omega
+
+/-- Each extra step adds the same carbon dioxide step. -/
+theorem ice_core_co2_step (n : Nat) :
+    iceCoreCo2Ppm (n + 1) = iceCoreCo2Ppm n + 10 := by
+  unfold iceCoreCo2Ppm
+  omega
+
+/-- Carbon dioxide is above the glacial level exactly when
+the temperature offset is positive: the two rise together. -/
+theorem ice_core_rise_together (step : Nat) :
+    (180 < iceCoreCo2Ppm step ↔ 0 < iceCoreTempOffsetTenths step) := by
+  unfold iceCoreCo2Ppm iceCoreTempOffsetTenths
+  omega
+
+/-! ## Problem 38: Tree ring width proxy
+
+Rule: trees grow wider rings in warmer, wetter years and
+narrower rings in colder, drier years, so ring width is a
+proxy for past growing conditions. In the recorded form a
+warmth index of zero gives a baseline width of 8 tenths of a
+millimetre, and each extra warmth point adds 3 tenths of a
+millimetre of width: wider rings record warmer years.
+-/
+
+/-- Tree ring width in tenths of a millimetre for a warmth
+index: a baseline of 8, plus 3 per warmth point. -/
+def ringWidthTenths (warmth : Nat) : Nat := 8 + 3 * warmth
+
+theorem ring_width_baseline : ringWidthTenths 0 = 8 := by rfl
+
+theorem ring_width_warm_example : ringWidthTenths 4 = 20 := by rfl
+
+/-- A warmer year never gives a narrower ring. -/
+theorem ring_width_mono {a b : Nat} (h : a ≤ b) :
+    ringWidthTenths a ≤ ringWidthTenths b := by
+  unfold ringWidthTenths
+  omega
+
+/-- Any positive warmth gives a strictly wider ring than the
+baseline: the proxy records the warming. -/
+theorem ring_width_wider {w : Nat} (hw : 0 < w) :
+    ringWidthTenths 0 < ringWidthTenths w := by
+  unfold ringWidthTenths
+  omega
+
+/-- Each extra warmth point adds the same width step. -/
+theorem ring_width_step (w : Nat) :
+    ringWidthTenths (w + 1) = ringWidthTenths w + 3 := by
+  unfold ringWidthTenths
+  omega
+
+/-- The width recovers a bound on the warmth: the warmth
+index never exceeds the recorded width. -/
+theorem warmth_le_width (w : Nat) : w ≤ ringWidthTenths w := by
+  unfold ringWidthTenths
+  omega
+
+/-- Warmer means wider, strictly: of two warmth levels, the
+larger gives the strictly wider ring. -/
+theorem ring_width_strict_mono {a b : Nat} (h : a < b) :
+    ringWidthTenths a < ringWidthTenths b := by
+  unfold ringWidthTenths
+  omega
+
+/-! ## Problem 39: Trend detection in noise
+
+Rule: a climate trend is detected when the accumulated trend
+signal grows larger than the noise can explain. In the
+recorded form the trend accumulates at a fixed rate per year
+and the noise is bounded by a fixed bound: the trend is
+detected exactly when the accumulated trend exceeds twice
+the noise bound, so a longer record detects a trend that a
+short record hides.
+-/
+
+/-- Accumulated trend in tenths of a degree after `years`
+years at `rate` tenths per year. -/
+def linearTrendTenths (rate years : Nat) : Nat := rate * years
+
+/-- A trend is detected when its accumulated size exceeds
+twice the noise bound. -/
+def trendDetected (rate years noiseBound : Nat) : Prop :=
+  2 * noiseBound < linearTrendTenths rate years
+
+theorem trend_value_example : linearTrendTenths 2 10 = 20 := by rfl
+
+/-- After five years at rate 2 against a noise bound of 5 the
+trend of 10 tenths does not exceed twice the bound. -/
+theorem trend_not_detected_short : ¬ trendDetected 2 5 5 := by
+  unfold trendDetected linearTrendTenths
+  omega
+
+/-- After ten years the same trend reaches 20 tenths and is
+detected against the same noise bound. -/
+theorem trend_detected_long : trendDetected 2 10 5 := by
+  unfold trendDetected linearTrendTenths
+  omega
+
+/-- Detection at rate 2 against a noise bound of 5 happens
+exactly after more than five years of record. -/
+theorem trend_detection_threshold (years : Nat) :
+    trendDetected 2 years 5 ↔ 5 < years := by
+  unfold trendDetected linearTrendTenths
+  omega
+
+/-- A detected trend stays detected in a longer record, at
+the same rate and noise bound. -/
+theorem trend_detected_mono_years {rate y1 y2 noiseBound : Nat}
+    (h : trendDetected rate y1 noiseBound) (hy : y1 ≤ y2) :
+    trendDetected rate y2 noiseBound := by
+  have hle : linearTrendTenths rate y1 ≤ linearTrendTenths rate y2 :=
+    Nat.mul_le_mul_left rate hy
+  unfold trendDetected at *
+  omega
+
+/-- More years never give a smaller accumulated trend. -/
+theorem linear_trend_mono {rate a b : Nat} (h : a ≤ b) :
+    linearTrendTenths rate a ≤ linearTrendTenths rate b := by
+  unfold linearTrendTenths
+  exact Nat.mul_le_mul_left rate h
+
+/-- Each extra year adds the same trend step. -/
+theorem linear_trend_step (rate years : Nat) :
+    linearTrendTenths rate (years + 1)
+      = linearTrendTenths rate years + rate := by
+  unfold linearTrendTenths
+  rw [Nat.mul_add, Nat.mul_one]
+
+/-- A larger noise bound never helps detection: a trend
+detected against a larger bound is detected against any
+smaller bound. -/
+theorem trend_detected_antitone_noise {rate years n1 n2 : Nat}
+    (h : trendDetected rate years n2) (hn : n1 ≤ n2) :
+    trendDetected rate years n1 := by
+  unfold trendDetected linearTrendTenths at *
+  omega
+
 end ClimateScience.Core
