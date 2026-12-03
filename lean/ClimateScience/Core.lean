@@ -1634,4 +1634,289 @@ theorem net_no_removals (gross : Nat) :
   unfold netEmissionsGt totalRemovalsGt
   simp
 
+/-! ## Problem 32: Grid cell conservation in a model
+
+Rule: a climate model updates the content of each grid cell by
+fluxes across its faces and by sources and sinks inside the
+cell. The new content is the old content plus inflow minus
+outflow plus source minus sink: nothing is created or lost
+except through the recorded fluxes, which is the discrete
+conservation law every conservative scheme must satisfy.
+We record amounts as signed values so a net loss below the
+starting content is representable.
+-/
+
+/-- Net change of a grid cell in one step: inflow minus
+outflow plus source minus sink, as a signed value. -/
+def cellNetChange (inflow outflow source sink : Nat) : Int :=
+  (inflow : Int) - (outflow : Int) + (source : Int) - (sink : Int)
+
+/-- Content of a grid cell after one step: the starting
+content plus the net change. -/
+def cellContentAfter (initial inflow outflow source sink : Nat) : Int :=
+  (initial : Int) + cellNetChange inflow outflow source sink
+
+theorem cell_content_example :
+    cellContentAfter 100 30 20 5 5 = 110 := by
+  unfold cellContentAfter cellNetChange
+  rfl
+
+theorem cell_content_loss_example :
+    cellContentAfter 100 10 30 0 5 = 75 := by
+  unfold cellContentAfter cellNetChange
+  rfl
+
+/-- The change in content is exactly the net flux: the
+accounting conserves, with no hidden creation or loss. -/
+theorem cell_conservation_accounting
+    (initial inflow outflow source sink : Nat) :
+    cellContentAfter initial inflow outflow source sink
+        - (initial : Int)
+      = cellNetChange inflow outflow source sink := by
+  unfold cellContentAfter
+  omega
+
+/-- When total inputs equal total outputs the cell content
+is unchanged: a balanced cell conserves its content exactly. -/
+theorem cell_balanced_conserves {initial inflow outflow source sink : Nat}
+    (h : inflow + source = outflow + sink) :
+    cellContentAfter initial inflow outflow source sink
+      = (initial : Int) := by
+  unfold cellContentAfter cellNetChange
+  omega
+
+/-- The cell gains content exactly when total inputs exceed
+total outputs. -/
+theorem cell_gains_iff (initial inflow outflow source sink : Nat) :
+    (initial : Int) < cellContentAfter initial inflow outflow source sink
+      ↔ outflow + sink < inflow + source := by
+  unfold cellContentAfter cellNetChange
+  omega
+
+/-- More inflow never lowers the new content, with the other
+fluxes held fixed. -/
+theorem cell_content_mono_inflow
+    {initial i1 i2 outflow source sink : Nat} (h : i1 ≤ i2) :
+    cellContentAfter initial i1 outflow source sink
+      ≤ cellContentAfter initial i2 outflow source sink := by
+  unfold cellContentAfter cellNetChange
+  omega
+
+/-- With no fluxes at all the content is unchanged. -/
+theorem cell_no_flux (initial : Nat) :
+    cellContentAfter initial 0 0 0 0 = (initial : Int) := by
+  unfold cellContentAfter cellNetChange
+  simp
+
+/-! ## Problem 33: Parameterisation error bound
+
+Rule: processes too small for the model grid, such as clouds
+and convection, are represented by a parameterisation: a
+simple formula standing in for the true process. The error of
+the parameterisation is the size of the gap between the true
+value and the formula value, and a usable parameterisation
+comes with an error bound: a tolerance the error never
+exceeds over its intended range. We record values in whole
+units and the error as the larger minus the smaller value.
+-/
+
+/-- Parameterisation error: the absolute gap between the
+true value and the parameterised value, in whole units. -/
+def paramError (trueVal approx : Nat) : Nat :=
+  max trueVal approx - min trueVal approx
+
+/-- A parameterisation is within its bound when its error
+does not exceed the tolerance. -/
+def withinErrorBound (trueVal approx tol : Nat) : Prop :=
+  paramError trueVal approx ≤ tol
+
+theorem param_error_example : paramError 100 92 = 8 := by
+  unfold paramError
+  decide
+
+theorem param_error_example_above : paramError 92 100 = 8 := by
+  unfold paramError
+  decide
+
+/-- The error does not depend on which value is named first:
+the gap is symmetric. -/
+theorem param_error_symmetric (a b : Nat) :
+    paramError a b = paramError b a := by
+  unfold paramError
+  omega
+
+/-- An exact parameterisation has zero error. -/
+theorem param_error_self (a : Nat) : paramError a a = 0 := by
+  unfold paramError
+  omega
+
+/-- The error is zero exactly when the parameterisation
+matches the true value. -/
+theorem param_error_zero_iff (a b : Nat) :
+    paramError a b = 0 ↔ a = b := by
+  unfold paramError
+  omega
+
+theorem param_within_bound_example : withinErrorBound 100 92 10 := by
+  unfold withinErrorBound paramError
+  decide
+
+/-- A value inside a tolerance stays inside any larger
+tolerance: bounds are monotone in the tolerance. -/
+theorem within_bound_mono_tol {trueVal approx t1 t2 : Nat}
+    (h : withinErrorBound trueVal approx t1) (ht : t1 ≤ t2) :
+    withinErrorBound trueVal approx t2 := by
+  unfold withinErrorBound at *
+  omega
+
+/-- The true value lies within the error of the
+parameterised value: the approximation brackets the truth. -/
+theorem param_error_brackets (a b : Nat) :
+    b ≤ a + paramError a b ∧ a ≤ b + paramError a b := by
+  unfold paramError
+  omega
+
+/-- An exact value is within every bound, including zero. -/
+theorem exact_within_any_bound (a tol : Nat) :
+    withinErrorBound a a tol := by
+  unfold withinErrorBound
+  rw [param_error_self]
+  omega
+
+/-! ## Problem 34: Ensemble spread measure
+
+Rule: a forecast ensemble runs the model several times from
+slightly different starting states. The spread of the
+ensemble, the largest member value minus the smallest, measures
+the forecast uncertainty: members that agree give a small
+spread and a confident forecast, members that disagree give
+a large spread. We record the spread for a three member
+ensemble in whole units.
+-/
+
+/-- Spread of a three member ensemble: the largest member
+minus the smallest member. -/
+def ensembleSpread (a b c : Nat) : Nat :=
+  max (max a b) c - min (min a b) c
+
+theorem ensemble_spread_example : ensembleSpread 10 14 12 = 4 := by
+  unfold ensembleSpread
+  decide
+
+theorem ensemble_spread_example_wide : ensembleSpread 5 25 15 = 20 := by
+  unfold ensembleSpread
+  decide
+
+/-- An ensemble whose members all agree has zero spread. -/
+theorem ensemble_spread_agree (a : Nat) : ensembleSpread a a a = 0 := by
+  unfold ensembleSpread
+  omega
+
+/-- The spread does not depend on the order the members are
+listed in. -/
+theorem ensemble_spread_swap (a b c : Nat) :
+    ensembleSpread a b c = ensembleSpread b a c ∧
+    ensembleSpread a b c = ensembleSpread a c b := by
+  unfold ensembleSpread
+  constructor <;> omega
+
+/-- The spread is zero exactly when all three members agree. -/
+theorem ensemble_spread_zero_iff (a b c : Nat) :
+    ensembleSpread a b c = 0 ↔ a = b ∧ b = c := by
+  unfold ensembleSpread
+  omega
+
+/-- Every member lies inside the range the spread describes:
+no member exceeds the smallest member plus the spread. -/
+theorem ensemble_member_within_spread (a b c : Nat) :
+    a ≤ min (min a b) c + ensembleSpread a b c ∧
+    b ≤ min (min a b) c + ensembleSpread a b c ∧
+    c ≤ min (min a b) c + ensembleSpread a b c := by
+  unfold ensembleSpread
+  omega
+
+/-- The gap between any two members is at most the spread:
+the spread bounds every pairwise disagreement. -/
+theorem ensemble_pairwise_le_spread (a b c : Nat) :
+    paramError a b ≤ ensembleSpread a b c ∧
+    paramError a c ≤ ensembleSpread a b c ∧
+    paramError b c ≤ ensembleSpread a b c := by
+  unfold ensembleSpread paramError
+  omega
+
+/-- A wider recorded example is strictly less certain than a
+narrow one: spread grows with disagreement. -/
+theorem ensemble_spread_grows :
+    ensembleSpread 10 14 12 < ensembleSpread 5 25 15 := by decide
+
+/-! ## Problem 35: Model spin-up drift
+
+Rule: a climate model started from an imperfect initial state
+drifts toward its own equilibrium while it spins up. The
+drift is largest at the start and decays away, in the
+textbook model halving at each spin-up step, until the model
+is effectively equilibrated and its drift is negligible.
+We record the drift in tenths of a degree, starting at
+80 tenths and halving at each step.
+-/
+
+/-- Spin-up drift in tenths of a degree after `steps`
+spin-up steps: 80 at the start, halving at each step. -/
+def spinUpDriftTenths : Nat → Nat
+  | 0 => 80
+  | n + 1 => spinUpDriftTenths n / 2
+
+/-- Elapsed spin-up steps counted in years in the textbook
+model: one step per year. -/
+def spinUpYearsAfter (steps : Nat) : Nat := steps
+
+theorem spinup_drift_start : spinUpDriftTenths 0 = 80 := by rfl
+
+theorem spinup_drift_one_step : spinUpDriftTenths 1 = 40 := by rfl
+
+theorem spinup_drift_two_steps : spinUpDriftTenths 2 = 20 := by rfl
+
+theorem spinup_drift_three_steps : spinUpDriftTenths 3 = 10 := by
+  decide
+
+/-- After seven steps the drift has halved away to zero:
+the model is equilibrated in this recorded form. -/
+theorem spinup_equilibrated : spinUpDriftTenths 7 = 0 := by decide
+
+/-- The drift never exceeds its starting value. -/
+theorem spinup_drift_le_start (n : Nat) :
+    spinUpDriftTenths n ≤ 80 := by
+  induction n with
+  | zero =>
+    show (80 : Nat) ≤ 80
+    omega
+  | succ k ih =>
+    show spinUpDriftTenths k / 2 ≤ 80
+    omega
+
+/-- Each spin-up step never raises the drift: the model
+only settles, it never drifts further from equilibrium. -/
+theorem spinup_drift_antitone_step (n : Nat) :
+    spinUpDriftTenths (n + 1) ≤ spinUpDriftTenths n := by
+  show spinUpDriftTenths n / 2 ≤ spinUpDriftTenths n
+  omega
+
+/-- The first step already halves the drift: the early
+spin-up removes most of the initial error. -/
+theorem spinup_first_step_halves :
+    2 * spinUpDriftTenths 1 = spinUpDriftTenths 0 := by decide
+
+/-- Before equilibration the drift is still positive:
+at three steps a drift of 10 tenths remains. -/
+theorem spinup_drift_pos_early : 0 < spinUpDriftTenths 3 := by decide
+
+/-- Once equilibrated the drift stays at zero for every
+later step recorded by one more halving of zero. -/
+theorem spinup_stays_equilibrated : spinUpDriftTenths 8 = 0 := by decide
+
+theorem spinup_years_step (n : Nat) :
+    spinUpYearsAfter (n + 1) = spinUpYearsAfter n + 1 := by
+  unfold spinUpYearsAfter
+  omega
+
 end ClimateScience.Core

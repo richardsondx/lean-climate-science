@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-climate-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 29. Other Lean work covers 2. Neither covers (the gap) 19. Total 50.
+Counts: Science in Lean covers 33. Other Lean work covers 2. Neither covers (the gap) 15. Total 50.
 
 ## Radiation and the greenhouse effect (8)
 
@@ -60,10 +60,10 @@ Counts: Science in Lean covers 29. Other Lean work covers 2. Neither covers (the
 |---|---|---|---|
 | 30 | Ideal gas law for air | Other Lean work covers | Physlib, Thermodynamics.IdealGas module, module list checked at physlib.io on 2 Dec 2026 |
 | 31 | Bernoulli flow relation | Other Lean work covers | Physlib, FluidDynamics ThermodynamicCauchyFlow.Bernoulli module, module list checked at physlib.io on 2 Dec 2026 |
-| 32 | Grid cell conservation in a model | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 33 | Parameterisation error bound | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 34 | Ensemble spread measure | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 35 | Model spin-up drift | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 32 | Grid cell conservation in a model | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave8, cellNetChange, cellContentAfter, cell_conservation_accounting, cell_balanced_conserves, cell_gains_iff, cell_content_mono_inflow |
+| 33 | Parameterisation error bound | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave8, paramError, withinErrorBound, param_error_symmetric, param_error_zero_iff, param_error_brackets, within_bound_mono_tol |
+| 34 | Ensemble spread measure | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave8, ensembleSpread, ensemble_spread_example, ensemble_spread_zero_iff, ensemble_spread_swap, ensemble_member_within_spread, ensemble_pairwise_le_spread |
+| 35 | Model spin-up drift | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave8, spinUpDriftTenths, spinup_drift_start, spinup_drift_one_step, spinup_equilibrated, spinup_drift_le_start, spinup_drift_antitone_step |
 | 36 | Downscaling adds no new data | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 
 ## Past climate and attribution (7)
