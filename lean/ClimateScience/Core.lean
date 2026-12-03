@@ -504,4 +504,199 @@ theorem jet_step (g : Nat) : jetSpeed (g + 1) = jetSpeed g + 3 := by
   unfold jetSpeed
   omega
 
+/-! ## Problem 13: Monsoon reversal
+
+Rule: monsoon winds reverse with the seasons. In summer the land
+heats faster than the ocean, air flows onshore (from ocean to
+land); in winter the land cools faster, and the flow reverses
+offshore. We record the flow direction sign as +1 for onshore
+and -1 for offshore, and the land minus ocean temperature
+difference sign that drives it in the textbook model.
+-/
+
+inductive MonsoonSeason where
+  | summer | winter
+  deriving DecidableEq, Repr
+
+/-- Wind direction sign for a season: +1 onshore in summer,
+-1 offshore in winter. -/
+def monsoonWindSign : MonsoonSeason → Int
+  | .summer => 1
+  | .winter => -1
+
+/-- Land minus ocean temperature difference sign: positive in
+summer when the land is warmer, negative in winter. -/
+def landSeaDiffSign : MonsoonSeason → Int
+  | .summer => 1
+  | .winter => -1
+
+theorem monsoon_summer_onshore : monsoonWindSign .summer = 1 := by rfl
+
+theorem monsoon_winter_offshore : monsoonWindSign .winter = -1 := by rfl
+
+/-- The monsoon reverses: the winter wind is the negative of
+the summer wind. -/
+theorem monsoon_reversal : monsoonWindSign .winter = -monsoonWindSign .summer := by rfl
+
+theorem monsoon_wind_follows_land_sea_diff (s : MonsoonSeason) :
+    monsoonWindSign s = landSeaDiffSign s := by
+  cases s <;> rfl
+
+theorem monsoon_signs_opposite :
+    monsoonWindSign .summer + monsoonWindSign .winter = 0 := by rfl
+
+/-- In both seasons the wind is nonzero: the monsoon always
+blows, only its direction changes. -/
+theorem monsoon_wind_nonzero (s : MonsoonSeason) : monsoonWindSign s ≠ 0 := by
+  cases s <;> decide
+
+/-! ## Problem 14: Storm track shift
+
+Rule: under warming the midlatitude storm tracks shift poleward.
+We record the storm track centre latitude in whole degrees:
+a baseline of 45 degrees, shifting poleward by 2 degrees of
+latitude for each degree of warming in the textbook model.
+-/
+
+/-- Baseline storm track centre latitude in degrees. -/
+def stormTrackBaseLat : Nat := 45
+
+/-- Poleward shift in degrees of latitude per degree of warming. -/
+def stormTrackShiftPerDegree : Nat := 2
+
+/-- Storm track centre latitude after `warming` degrees of warming. -/
+def stormTrackLat (warming : Nat) : Nat :=
+  stormTrackBaseLat + stormTrackShiftPerDegree * warming
+
+theorem storm_track_no_warming : stormTrackLat 0 = 45 := by rfl
+
+theorem storm_track_one_degree : stormTrackLat 1 = 47 := by rfl
+
+theorem storm_track_two_degrees : stormTrackLat 2 = 49 := by rfl
+
+/-- Warming always shifts the track poleward: the latitude never
+falls as warming grows. -/
+theorem storm_track_mono {a b : Nat} (h : a ≤ b) :
+    stormTrackLat a ≤ stormTrackLat b := by
+  unfold stormTrackLat stormTrackBaseLat stormTrackShiftPerDegree
+  omega
+
+/-- Any positive warming moves the track strictly poleward of
+the baseline. -/
+theorem storm_track_poleward {w : Nat} (hw : 0 < w) :
+    stormTrackBaseLat < stormTrackLat w := by
+  unfold stormTrackLat stormTrackBaseLat stormTrackShiftPerDegree
+  omega
+
+/-- Each extra degree of warming adds the same latitude step. -/
+theorem storm_track_step (w : Nat) :
+    stormTrackLat (w + 1) = stormTrackLat w + 2 := by
+  unfold stormTrackLat stormTrackBaseLat stormTrackShiftPerDegree
+  omega
+
+/-! ## Problem 15: Humidity capacity with warming, Clausius-Clapeyron
+
+Rule: the water vapour capacity of air rises with temperature
+following the Clausius-Clapeyron relation, about 7 percent per
+degree of warming near surface temperatures. We record the
+capacity as a percentage index: 100 at the baseline temperature,
+rising by 7 points for each degree of warming, the recorded
+linear form of the 7 percent per degree rule.
+-/
+
+/-- Humidity capacity increase in percent per degree of warming. -/
+def humidityCapacityRatePct : Nat := 7
+
+/-- Humidity capacity index in percent after `warming` degrees:
+100 at baseline, plus 7 per degree of warming. -/
+def humidityCapacityPct (warming : Nat) : Nat :=
+  100 + humidityCapacityRatePct * warming
+
+theorem humidity_capacity_baseline : humidityCapacityPct 0 = 100 := by rfl
+
+theorem humidity_capacity_one_degree : humidityCapacityPct 1 = 107 := by rfl
+
+theorem humidity_capacity_two_degrees : humidityCapacityPct 2 = 114 := by rfl
+
+/-- One degree of warming raises the capacity by exactly
+7 percent of the baseline value: the Clausius-Clapeyron rate. -/
+theorem humidity_capacity_cc_rate :
+    humidityCapacityPct 1 - humidityCapacityPct 0 = 7 := by rfl
+
+/-- Warmer air never holds less water: capacity is monotone. -/
+theorem humidity_capacity_mono {a b : Nat} (h : a ≤ b) :
+    humidityCapacityPct a ≤ humidityCapacityPct b := by
+  unfold humidityCapacityPct humidityCapacityRatePct
+  omega
+
+/-- Any positive warming strictly raises the capacity. -/
+theorem humidity_capacity_rises {w : Nat} (hw : 0 < w) :
+    100 < humidityCapacityPct w := by
+  unfold humidityCapacityPct humidityCapacityRatePct
+  omega
+
+/-- Each extra degree adds the same capacity step. -/
+theorem humidity_capacity_step (w : Nat) :
+    humidityCapacityPct (w + 1) = humidityCapacityPct w + 7 := by
+  unfold humidityCapacityPct humidityCapacityRatePct
+  omega
+
+/-! ## Problem 16: Ocean heat uptake share
+
+Rule: the ocean takes up the great majority of the excess heat
+trapped by greenhouse warming, about 91 percent in the assessed
+energy inventory, with the rest warming the land, melting ice,
+and warming the air. We record the shares in whole percent:
+ocean 91, land 5, ice 3, and air 1, summing to 100.
+-/
+
+/-- Ocean share of excess heat uptake, in percent. -/
+def oceanHeatSharePct : Nat := 91
+
+/-- Land share of excess heat uptake, in percent. -/
+def landHeatSharePct : Nat := 5
+
+/-- Ice share of excess heat uptake, in percent. -/
+def iceHeatSharePct : Nat := 3
+
+/-- Air share of excess heat uptake, in percent. -/
+def airHeatSharePct : Nat := 1
+
+/-- Ocean heat uptake in percent units for a total excess heat
+recorded in whole units: 91 units of uptake per 100 of total. -/
+def oceanHeatUptake (total : Nat) : Nat := oceanHeatSharePct * total
+
+/-- Non-ocean heat uptake in percent units: the remaining 9. -/
+def nonOceanHeatUptake (total : Nat) : Nat := 9 * total
+
+theorem ocean_share_value : oceanHeatSharePct = 91 := by rfl
+
+/-- The four shares account for all the excess heat. -/
+theorem heat_shares_sum :
+    oceanHeatSharePct + landHeatSharePct + iceHeatSharePct + airHeatSharePct
+      = 100 := by rfl
+
+/-- The ocean share is strictly larger than all other shares
+combined. -/
+theorem ocean_share_dominates :
+    landHeatSharePct + iceHeatSharePct + airHeatSharePct < oceanHeatSharePct := by
+  decide
+
+theorem ocean_uptake_no_heat : oceanHeatUptake 0 = 0 := by rfl
+
+theorem ocean_uptake_value : oceanHeatUptake 100 = 9100 := by rfl
+
+/-- Ocean and non-ocean uptake together give the full total
+in percent units. -/
+theorem ocean_plus_non_ocean (total : Nat) :
+    oceanHeatUptake total + nonOceanHeatUptake total = 100 * total := by
+  unfold oceanHeatUptake nonOceanHeatUptake oceanHeatSharePct
+  omega
+
+/-- More total excess heat never means less ocean uptake. -/
+theorem ocean_uptake_mono {a b : Nat} (h : a ≤ b) :
+    oceanHeatUptake a ≤ oceanHeatUptake b := by
+  unfold oceanHeatUptake oceanHeatSharePct
+  omega
+
 end ClimateScience.Core
