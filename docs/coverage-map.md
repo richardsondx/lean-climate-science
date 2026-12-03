@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-climate-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 21. Other Lean work covers 2. Neither covers (the gap) 27. Total 50.
+Counts: Science in Lean covers 25. Other Lean work covers 2. Neither covers (the gap) 23. Total 50.
 
 ## Radiation and the greenhouse effect (8)
 
@@ -39,16 +39,16 @@ Counts: Science in Lean covers 21. Other Lean work covers 2. Neither covers (the
 | 18 | Sea ice albedo loop | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, iceAlbedoTenths, iceAbsorbedTenths, meltStep, ice_albedo_full_ice, ice_albedo_mono, ice_absorbed_antitone, melt_step_absorption_rises, ice_loop_amplifies |
 | 19 | Ice sheet mass balance | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, massBalance, totalOutflow, seaLevelFromBalance, mass_balance_accounting, mass_balance_negative_iff, mass_balance_mono_acc, sea_level_from_loss |
 | 20 | Sea level from thermal expansion | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, stericRisePerTenthDegree, stericRiseTenthsMm, steric_rise_one_degree, steric_rise_pos, steric_rise_mono, steric_rise_step, steric_rise_doubling |
-| 21 | Ocean acidification pH step | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 22 | El Nino warm phase pattern | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 21 | Ocean acidification pH step | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, baselineOceanPhTenths, oceanPhTenths, hydrogenIonFactor, ocean_ph_baseline, ocean_ph_one_step, ocean_ph_step, ocean_ph_falls, ocean_ph_mono, hydrogen_factor_step, ocean_ph_drop |
+| 22 | El Nino warm phase pattern | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, EnsoPhase, eastPacificAnomalyTenths, westPacificAnomalyTenths, rainfallShiftSign, elnino_east_warm, elnino_west_cool, elnino_east_above_west, lanina_pattern_reversed, elnino_contrast, rainfall_east_iff_warm |
 
 ## The carbon cycle (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
 | 23 | Carbon stock flow accounting | Science in Lean covers | richardsondx/lean-climate-science, Floor.lean landed file, CarbonStock.addFlow, adding a zero flow is the identity, proved |
-| 24 | Fossil emissions share staying in air | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 25 | Ocean carbon uptake limit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 24 | Fossil emissions share staying in air | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, airborneSharePct, oceanSinkSharePct, landSinkSharePct, airborneAmount, sinkAmount, airborne_share_value, fossil_shares_sum, airborne_below_half, airborne_largest_single, airborne_plus_sinks, airborne_mono, airborne_step |
+| 25 | Ocean carbon uptake limit | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, oceanCarbonCapacityTenths, oceanCarbonUptake, oceanUptakeAtCapacity, carbonLeftover, ocean_capacity_value, ocean_uptake_below_capacity, ocean_uptake_capped_above, ocean_uptake_le_capacity, ocean_uptake_plus_leftover, ocean_limit_leaves_leftover, ocean_carbon_uptake_mono |
 | 26 | Soil carbon residence time | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 27 | Methane lifetime decay | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 28 | Carbon budget for a temperature limit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
