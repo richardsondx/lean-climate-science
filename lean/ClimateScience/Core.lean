@@ -967,4 +967,349 @@ theorem steric_rise_doubling (w : Nat) :
   unfold stericRiseTenthsMm stericRisePerTenthDegree
   omega
 
+/-! ## Problem 21: Ocean acidification pH step
+
+Rule: seawater pH falls as the ocean absorbs carbon dioxide and
+hydrogen ion concentration rises. The pH scale is logarithmic:
+each tenfold rise in hydrogen ion concentration lowers pH by
+exactly one unit. Surface ocean pH starts near 8.1 in the
+textbook model. We record pH in tenths, so the baseline is 81
+tenths and each tenfold acidification step removes 10 tenths.
+The hydrogen ion factor after `n` steps is `10^n`.
+-/
+
+/-- Baseline surface ocean pH in tenths. -/
+def baselineOceanPhTenths : Int := 81
+
+/-- Surface ocean pH in tenths after `steps` tenfold rises in
+hydrogen ion concentration. -/
+def oceanPhTenths (steps : Nat) : Int :=
+  baselineOceanPhTenths - 10 * (steps : Int)
+
+/-- Hydrogen ion concentration factor after `steps` tenfold
+rises, relative to the baseline concentration. -/
+def hydrogenIonFactor (steps : Nat) : Nat := 10 ^ steps
+
+theorem ocean_ph_baseline : oceanPhTenths 0 = 81 := by
+  unfold oceanPhTenths baselineOceanPhTenths
+  simp
+
+theorem ocean_ph_one_step : oceanPhTenths 1 = 71 := by
+  unfold oceanPhTenths baselineOceanPhTenths
+  rfl
+
+theorem ocean_ph_two_steps : oceanPhTenths 2 = 61 := by
+  unfold oceanPhTenths baselineOceanPhTenths
+  rfl
+
+/-- Each tenfold acidification step lowers pH by exactly
+one full unit, that is 10 tenths. -/
+theorem ocean_ph_step (n : Nat) :
+    oceanPhTenths (n + 1) = oceanPhTenths n - 10 := by
+  unfold oceanPhTenths baselineOceanPhTenths
+  push_cast
+  omega
+
+/-- Acidification strictly lowers pH at every step. -/
+theorem ocean_ph_falls (n : Nat) :
+    oceanPhTenths (n + 1) < oceanPhTenths n := by
+  rw [ocean_ph_step]
+  omega
+
+/-- More acidification steps never raise pH. -/
+theorem ocean_ph_mono {a b : Nat} (h : a ≤ b) :
+    oceanPhTenths b ≤ oceanPhTenths a := by
+  unfold oceanPhTenths baselineOceanPhTenths
+  have hcast : (a : Int) ≤ (b : Int) := by exact_mod_cast h
+  omega
+
+theorem hydrogen_factor_baseline : hydrogenIonFactor 0 = 1 := by
+  unfold hydrogenIonFactor
+  rfl
+
+theorem hydrogen_factor_one_step : hydrogenIonFactor 1 = 10 := by
+  unfold hydrogenIonFactor
+  rfl
+
+theorem hydrogen_factor_two_steps : hydrogenIonFactor 2 = 100 := by
+  decide
+
+/-- Each step multiplies the hydrogen ion concentration
+by exactly ten. -/
+theorem hydrogen_factor_step (n : Nat) :
+    hydrogenIonFactor (n + 1) = hydrogenIonFactor n * 10 := by
+  rfl
+
+/-- Each step also gives ten times the factor when the ten is
+written on the left, by commutativity. -/
+theorem hydrogen_factor_step_left (n : Nat) :
+    hydrogenIonFactor (n + 1) = 10 * hydrogenIonFactor n := by
+  rw [hydrogen_factor_step]
+  omega
+
+/-- The pH drop in tenths after `n` steps is exactly
+`10 * n`: the logarithmic step made linear in tenths. -/
+theorem ocean_ph_drop (n : Nat) :
+    baselineOceanPhTenths - oceanPhTenths n = 10 * (n : Int) := by
+  unfold oceanPhTenths
+  omega
+
+/-! ## Problem 22: El Nino warm phase pattern
+
+Rule: in the warm phase of the El Nino Southern Oscillation
+(El Nino) the eastern equatorial Pacific warms strongly while
+the western Pacific cools slightly, the east to west contrast
+of the basin reverses its usual sign, and rainfall shifts
+eastward. In the cold phase (La Nina) the pattern is reversed,
+and in the neutral phase neither basin is anomalous. We record
+sea surface temperature anomalies in tenths of a degree and
+the rainfall shift sign as +1 eastward and -1 westward.
+-/
+
+inductive EnsoPhase where
+  | elNino | neutral | laNina
+  deriving DecidableEq, Repr
+
+/-- Eastern equatorial Pacific temperature anomaly in tenths
+of a degree for each phase. -/
+def eastPacificAnomalyTenths : EnsoPhase → Int
+  | .elNino => 20
+  | .neutral => 0
+  | .laNina => -15
+
+/-- Western equatorial Pacific temperature anomaly in tenths
+of a degree for each phase. -/
+def westPacificAnomalyTenths : EnsoPhase → Int
+  | .elNino => -5
+  | .neutral => 0
+  | .laNina => 10
+
+/-- Rainfall shift sign for each phase: +1 for an eastward
+shift, -1 for a westward shift, 0 for no shift. -/
+def rainfallShiftSign : EnsoPhase → Int
+  | .elNino => 1
+  | .neutral => 0
+  | .laNina => -1
+
+theorem elnino_east_warm : eastPacificAnomalyTenths .elNino = 20 := by rfl
+
+theorem elnino_west_cool : westPacificAnomalyTenths .elNino = -5 := by rfl
+
+/-- In the warm phase the east is strictly warmer than the
+west: the basin contrast has its El Nino sign. -/
+theorem elnino_east_above_west :
+    westPacificAnomalyTenths .elNino < eastPacificAnomalyTenths .elNino := by
+  decide
+
+/-- In the cold phase the pattern reverses: the west is
+strictly warmer than the east. -/
+theorem lanina_pattern_reversed :
+    eastPacificAnomalyTenths .laNina < westPacificAnomalyTenths .laNina := by
+  decide
+
+theorem neutral_no_anomaly :
+    eastPacificAnomalyTenths .neutral = 0 ∧
+    westPacificAnomalyTenths .neutral = 0 := by
+  exact ⟨by rfl, by rfl⟩
+
+/-- The east minus west contrast in the warm phase is
+25 tenths, a strictly positive swing. -/
+theorem elnino_contrast :
+    eastPacificAnomalyTenths .elNino - westPacificAnomalyTenths .elNino
+      = 25 := by rfl
+
+/-- The warm phase is genuinely warm in the east: its
+anomaly is strictly positive. -/
+theorem elnino_east_pos : 0 < eastPacificAnomalyTenths .elNino := by decide
+
+theorem elnino_rainfall_east : rainfallShiftSign .elNino = 1 := by rfl
+
+theorem lanina_rainfall_west : rainfallShiftSign .laNina = -1 := by rfl
+
+/-- The rainfall shift reverses between the two extreme
+phases: the La Nina shift is the negative of the El Nino one. -/
+theorem rainfall_shift_reversal :
+    rainfallShiftSign .laNina = -rainfallShiftSign .elNino := by rfl
+
+/-- The rainfall shift is eastward exactly in the warm
+phase: warm east goes with an eastward shift. -/
+theorem rainfall_east_iff_warm (p : EnsoPhase) :
+    rainfallShiftSign p = 1 ↔ p = .elNino := by
+  cases p <;> decide
+
+/-- In the neutral phase there is no rainfall shift. -/
+theorem neutral_no_rainfall_shift : rainfallShiftSign .neutral = 0 := by rfl
+
+/-! ## Problem 24: Fossil emissions share staying in air
+
+Rule: of the carbon dioxide emitted by burning fossil fuels,
+only part stays in the atmosphere: the airborne fraction is
+about 45 percent. The ocean takes about 26 percent and the
+land biosphere about 29 percent, and the three shares sum to
+100 percent. We record the shares in whole percent and the
+amounts in percent units, so an emission of `e` units leaves
+`45 * e` percent units airborne.
+-/
+
+/-- Airborne share of fossil emissions, in percent. -/
+def airborneSharePct : Nat := 45
+
+/-- Ocean share of fossil emissions, in percent. -/
+def oceanSinkSharePct : Nat := 26
+
+/-- Land share of fossil emissions, in percent. -/
+def landSinkSharePct : Nat := 29
+
+/-- Airborne amount in percent units for a fossil emission
+recorded in whole units. -/
+def airborneAmount (emission : Nat) : Nat := airborneSharePct * emission
+
+/-- Combined sink amount in percent units: ocean plus land. -/
+def sinkAmount (emission : Nat) : Nat :=
+  (oceanSinkSharePct + landSinkSharePct) * emission
+
+theorem airborne_share_value : airborneSharePct = 45 := by rfl
+
+/-- The three shares account for all fossil emissions. -/
+theorem fossil_shares_sum :
+    airborneSharePct + oceanSinkSharePct + landSinkSharePct = 100 := by rfl
+
+/-- Less than half of fossil emissions stay in the air:
+the airborne share is below 50 percent. -/
+theorem airborne_below_half : airborneSharePct < 50 := by decide
+
+/-- The airborne share is the largest single share, bigger
+than either sink on its own. -/
+theorem airborne_largest_single :
+    oceanSinkSharePct < airborneSharePct ∧
+    landSinkSharePct < airborneSharePct := by
+  exact ⟨by decide, by decide⟩
+
+/-- The two sinks together take more than stays airborne. -/
+theorem sinks_together_exceed_airborne :
+    airborneSharePct < oceanSinkSharePct + landSinkSharePct := by decide
+
+theorem airborne_no_emission : airborneAmount 0 = 0 := by rfl
+
+theorem airborne_amount_value : airborneAmount 100 = 4500 := by rfl
+
+/-- Airborne plus sink amounts give the full emission in
+percent units: nothing is created or lost in the split. -/
+theorem airborne_plus_sinks (e : Nat) :
+    airborneAmount e + sinkAmount e = 100 * e := by
+  unfold airborneAmount sinkAmount airborneSharePct oceanSinkSharePct
+    landSinkSharePct
+  omega
+
+/-- More fossil emissions never mean less airborne carbon. -/
+theorem airborne_mono {a b : Nat} (h : a ≤ b) :
+    airborneAmount a ≤ airborneAmount b := by
+  unfold airborneAmount airborneSharePct
+  omega
+
+/-- Each extra unit of emission adds the same airborne step. -/
+theorem airborne_step (e : Nat) :
+    airborneAmount (e + 1) = airborneAmount e + 45 := by
+  unfold airborneAmount airborneSharePct
+  omega
+
+/-! ## Problem 25: Ocean carbon uptake limit
+
+Rule: the ocean cannot take up carbon without limit. Its
+uptake in a period is bounded by a capacity set by surface
+ocean chemistry and mixing: offered carbon below the capacity
+is taken up in full in this textbook model, offered carbon
+above the capacity is taken up only up to the capacity, and
+the excess stays elsewhere. We record amounts in tenths of a
+gigatonne of carbon per year, with a textbook capacity of
+25 tenths (about 2.5 gigatonnes per year).
+-/
+
+/-- Ocean carbon uptake capacity in tenths of a gigatonne
+of carbon per year. -/
+def oceanCarbonCapacityTenths : Nat := 25
+
+/-- Ocean carbon uptake for an offered amount against a
+capacity: the smaller of the two. -/
+def oceanCarbonUptake (offered capacity : Nat) : Nat :=
+  min offered capacity
+
+/-- Ocean carbon uptake at the textbook capacity. -/
+def oceanUptakeAtCapacity (offered : Nat) : Nat :=
+  oceanCarbonUptake offered oceanCarbonCapacityTenths
+
+/-- Carbon left over after ocean uptake: offered minus uptake. -/
+def carbonLeftover (offered capacity : Nat) : Nat :=
+  offered - oceanCarbonUptake offered capacity
+
+theorem ocean_capacity_value : oceanCarbonCapacityTenths = 25 := by rfl
+
+theorem ocean_uptake_none : oceanCarbonUptake 0 25 = 0 := by rfl
+
+theorem ocean_uptake_below_capacity : oceanCarbonUptake 10 25 = 10 := by
+  decide
+
+theorem ocean_uptake_at_capacity : oceanCarbonUptake 25 25 = 25 := by
+  decide
+
+theorem ocean_uptake_above_capacity : oceanCarbonUptake 40 25 = 25 := by
+  decide
+
+/-- Uptake never exceeds the capacity: the limit binds. -/
+theorem ocean_uptake_le_capacity (offered capacity : Nat) :
+    oceanCarbonUptake offered capacity ≤ capacity := by
+  unfold oceanCarbonUptake
+  exact Nat.min_le_right offered capacity
+
+/-- Uptake never exceeds what was offered. -/
+theorem ocean_uptake_le_offered (offered capacity : Nat) :
+    oceanCarbonUptake offered capacity ≤ offered := by
+  unfold oceanCarbonUptake
+  exact Nat.min_le_left offered capacity
+
+/-- Below the capacity all offered carbon is taken up. -/
+theorem ocean_uptake_full_below {offered capacity : Nat}
+    (h : offered ≤ capacity) :
+    oceanCarbonUptake offered capacity = offered := by
+  unfold oceanCarbonUptake
+  exact Nat.min_eq_left h
+
+/-- Above the capacity uptake stops exactly at the capacity. -/
+theorem ocean_uptake_capped_above {offered capacity : Nat}
+    (h : capacity ≤ offered) :
+    oceanCarbonUptake offered capacity = capacity := by
+  unfold oceanCarbonUptake
+  exact Nat.min_eq_right h
+
+/-- Uptake plus leftover always recovers the offered amount. -/
+theorem ocean_uptake_plus_leftover (offered capacity : Nat) :
+    oceanCarbonUptake offered capacity + carbonLeftover offered capacity
+      = offered := by
+  by_cases h : offered ≤ capacity
+  · rw [ocean_uptake_full_below h]
+    unfold carbonLeftover
+    rw [ocean_uptake_full_below h]
+    omega
+  · have hcap : capacity ≤ offered := by omega
+    rw [ocean_uptake_capped_above hcap]
+    unfold carbonLeftover
+    rw [ocean_uptake_capped_above hcap]
+    omega
+
+/-- Any offer strictly above the textbook capacity leaves
+carbon behind: the limit leaves a positive leftover. -/
+theorem ocean_limit_leaves_leftover {offered : Nat}
+    (h : oceanCarbonCapacityTenths < offered) :
+    0 < carbonLeftover offered oceanCarbonCapacityTenths := by
+  have hcap : oceanCarbonCapacityTenths ≤ offered := by omega
+  unfold carbonLeftover
+  rw [ocean_uptake_capped_above hcap]
+  omega
+
+/-- More offered carbon never means less ocean uptake. -/
+theorem ocean_carbon_uptake_mono {a b capacity : Nat} (h : a ≤ b) :
+    oceanCarbonUptake a capacity ≤ oceanCarbonUptake b capacity := by
+  unfold oceanCarbonUptake
+  omega
+
 end ClimateScience.Core
