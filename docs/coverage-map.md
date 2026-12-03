@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-climate-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 25. Other Lean work covers 2. Neither covers (the gap) 23. Total 50.
+Counts: Science in Lean covers 29. Other Lean work covers 2. Neither covers (the gap) 19. Total 50.
 
 ## Radiation and the greenhouse effect (8)
 
@@ -49,10 +49,10 @@ Counts: Science in Lean covers 25. Other Lean work covers 2. Neither covers (the
 | 23 | Carbon stock flow accounting | Science in Lean covers | richardsondx/lean-climate-science, Floor.lean landed file, CarbonStock.addFlow, adding a zero flow is the identity, proved |
 | 24 | Fossil emissions share staying in air | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, airborneSharePct, oceanSinkSharePct, landSinkSharePct, airborneAmount, sinkAmount, airborne_share_value, fossil_shares_sum, airborne_below_half, airborne_largest_single, airborne_plus_sinks, airborne_mono, airborne_step |
 | 25 | Ocean carbon uptake limit | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, oceanCarbonCapacityTenths, oceanCarbonUptake, oceanUptakeAtCapacity, carbonLeftover, ocean_capacity_value, ocean_uptake_below_capacity, ocean_uptake_capped_above, ocean_uptake_le_capacity, ocean_uptake_plus_leftover, ocean_limit_leaves_leftover, ocean_carbon_uptake_mono |
-| 26 | Soil carbon residence time | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 27 | Methane lifetime decay | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 28 | Carbon budget for a temperature limit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 29 | Removal accounting balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 26 | Soil carbon residence time | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave7, soilCarbonStockGt, soilOutflowGtPerYear, soilResidenceYears, soilDrainedAfter, soilRemainingAfter, soil_residence_accounting, soil_drained_at_residence, soil_remaining_at_residence, soil_drained_mono, soil_drained_step, soil_remaining_pos_before_residence |
+| 27 | Methane lifetime decay | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave7, methaneLifetimeYears, methaneRemainingPct, methaneYearsAfter, methane_remaining_start, methane_remaining_one_lifetime, methane_remaining_two_lifetimes, methane_remaining_le_start, methane_remaining_antitone_step, methane_years_mono, methane_years_step |
+| 28 | Carbon budget for a temperature limit | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave7, emissionsPerTenthDegreeGt, carbonBudgetGt, remainingCarbonBudgetGt, withinCarbonBudget, carbon_budget_one_five, carbon_budget_two_degrees, carbon_budget_mono, carbon_budget_step, remaining_budget_accounting, within_budget_at_budget, over_budget_not_within |
+| 29 | Removal accounting balance | Science in Lean covers | richardsondx/lean-climate-science, Core.lean file on branch steward/coverage-2026-12-02-wave7, totalRemovalsGt, netEmissionsGt, net_emissions_example, net_zero_example, net_negative_example, removal_accounting_balance, net_zero_iff, net_negative_iff, net_emissions_mono_gross, net_emissions_antitone_removals, net_no_removals |
 
 ## Fluids and climate models (7)
 
