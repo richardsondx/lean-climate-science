@@ -2772,5 +2772,219 @@ theorem fire_danger_low_of_lt {index : Nat} (h : index < 20) :
   unfold fireDangerOf
   rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
 
+/-! ## Problem 48: Coastal flood level rise
+
+Rule: the water level in a coastal flood is the ordinary high
+tide level plus the sea level rise since the defences were
+built plus the storm surge of the event. Flooding happens
+exactly when that combined level passes the defence height.
+We record levels in millimetres against a fixed datum: a
+textbook high tide level of 2000 millimetres and a defence
+height of 2600 millimetres, so a combined rise and surge of
+more than 600 millimetres overtops the defences.
+-/
+
+/-- Ordinary high tide level in millimetres, textbook value. -/
+def floodBaseLevelMm : Nat := 2000
+
+/-- Coastal defence height in millimetres, textbook value. -/
+def floodDefenceHeightMm : Nat := 2600
+
+/-- Flood water level in millimetres for a sea level rise and
+a storm surge, both in millimetres: base tide plus the two. -/
+def coastalFloodLevelMm (seaRiseMm surgeMm : Nat) : Nat :=
+  floodBaseLevelMm + seaRiseMm + surgeMm
+
+/-- Flooding occurs when the flood level passes the defences. -/
+def coastalFloodOccurs (seaRiseMm surgeMm : Nat) : Prop :=
+  floodDefenceHeightMm < coastalFloodLevelMm seaRiseMm surgeMm
+
+theorem flood_level_no_rise : coastalFloodLevelMm 0 0 = 2000 := by rfl
+
+/-- A rise of 300 millimetres with a surge of 400 millimetres
+lifts the flood level to 2700 millimetres. -/
+theorem flood_level_example : coastalFloodLevelMm 300 400 = 2700 := by rfl
+
+theorem flood_level_safe_example : coastalFloodLevelMm 100 200 = 2300 := by rfl
+
+/-- The flood level is exactly the base tide plus the rise
+plus the surge: the three contributions add up. -/
+theorem flood_level_accounting (rise surge : Nat) :
+    coastalFloodLevelMm rise surge = floodBaseLevelMm + rise + surge := by
+  rfl
+
+/-- More sea level rise never lowers the flood level, with
+the surge held fixed. -/
+theorem flood_level_mono_rise {a b surge : Nat} (h : a ≤ b) :
+    coastalFloodLevelMm a surge ≤ coastalFloodLevelMm b surge := by
+  unfold coastalFloodLevelMm floodBaseLevelMm
+  omega
+
+/-- A bigger storm surge never lowers the flood level, with
+the sea level rise held fixed. -/
+theorem flood_level_mono_surge {rise a b : Nat} (h : a ≤ b) :
+    coastalFloodLevelMm rise a ≤ coastalFloodLevelMm rise b := by
+  unfold coastalFloodLevelMm floodBaseLevelMm
+  omega
+
+/-- Each extra millimetre of sea level rise adds exactly one
+millimetre to the flood level. -/
+theorem flood_level_step (rise surge : Nat) :
+    coastalFloodLevelMm (rise + 1) surge = coastalFloodLevelMm rise surge + 1 := by
+  unfold coastalFloodLevelMm floodBaseLevelMm
+  omega
+
+/-- The example event overtops the defences: it floods. -/
+theorem flood_occurs_example : coastalFloodOccurs 300 400 := by
+  unfold coastalFloodOccurs coastalFloodLevelMm floodDefenceHeightMm
+    floodBaseLevelMm
+  omega
+
+/-- The smaller event stays below the defences: no flood. -/
+theorem flood_safe_no_flood : ¬ coastalFloodOccurs 100 200 := by
+  unfold coastalFloodOccurs coastalFloodLevelMm floodDefenceHeightMm
+    floodBaseLevelMm
+  omega
+
+/-- Flooding happens exactly when rise plus surge exceeds
+600 millimetres, the headroom above the base tide level. -/
+theorem flood_occurs_iff (rise surge : Nat) :
+    coastalFloodOccurs rise surge ↔ 600 < rise + surge := by
+  unfold coastalFloodOccurs coastalFloodLevelMm floodDefenceHeightMm
+    floodBaseLevelMm
+  omega
+
+/-! ## Problem 49: Emissions path peak year
+
+Rule: on a mitigation path annual emissions rise toward a
+peak year and fall afterwards: emissions climb while the
+economy still grows, peak, and then decline as clean energy
+replaces fossil fuels. We record the textbook path with a
+peak of 40 gigatonnes in the peak year 2030, rising by one
+gigatonne per year before the peak and falling by one
+gigatonne per year after it, so the path is a tent shape
+centred on the peak year and no year exceeds the peak.
+-/
+
+/-- Peak year of the emissions path, textbook value. -/
+def emissionsPeakYear : Nat := 2030
+
+/-- Peak annual emissions in gigatonnes, textbook value. -/
+def emissionsPeakGt : Nat := 40
+
+/-- Annual emissions in gigatonnes in a year of the path:
+the peak minus the distance in years from the peak year,
+where the distance is the sum of the two one way differences
+(exactly one of them is nonzero for any year). -/
+def annualEmissionsGt (year : Nat) : Nat :=
+  emissionsPeakGt - ((year - emissionsPeakYear) + (emissionsPeakYear - year))
+
+theorem emissions_peak_year_value : emissionsPeakYear = 2030 := by rfl
+
+theorem emissions_at_peak : annualEmissionsGt 2030 = 40 := by decide
+
+theorem emissions_ten_before_peak : annualEmissionsGt 2020 = 30 := by decide
+
+theorem emissions_ten_after_peak : annualEmissionsGt 2040 = 30 := by decide
+
+/-- The path is symmetric about the peak year on the textbook
+examples: ten years before and ten years after agree. -/
+theorem emissions_symmetric_example :
+    annualEmissionsGt 2020 = annualEmissionsGt 2040 := by decide
+
+/-- The stated peak year really attains the stated peak. -/
+theorem peak_year_attains_peak :
+    annualEmissionsGt emissionsPeakYear = emissionsPeakGt := by decide
+
+/-- No year on the path emits more than the peak: the peak
+year is a genuine maximum of the path. -/
+theorem emissions_le_peak (year : Nat) :
+    annualEmissionsGt year ≤ emissionsPeakGt := by
+  unfold annualEmissionsGt emissionsPeakYear emissionsPeakGt
+  omega
+
+/-- Before the peak the path never falls: emissions rise
+toward the peak year. -/
+theorem emissions_rises_to_peak {a b : Nat} (hab : a ≤ b)
+    (hb : b ≤ emissionsPeakYear) :
+    annualEmissionsGt a ≤ annualEmissionsGt b := by
+  unfold annualEmissionsGt emissionsPeakYear emissionsPeakGt at *
+  omega
+
+/-- After the peak the path never rises: emissions fall away
+from the peak year. -/
+theorem emissions_falls_after_peak {a b : Nat}
+    (ha : emissionsPeakYear ≤ a) (hab : a ≤ b) :
+    annualEmissionsGt b ≤ annualEmissionsGt a := by
+  unfold annualEmissionsGt emissionsPeakYear emissionsPeakGt at *
+  omega
+
+/-! ## Problem 50: Overshoot and return path
+
+Rule: on an overshoot path the temperature first passes the
+limit, peaks, and then returns to the limit as net negative
+emissions draw carbon back out of the air. We record the
+path in tenths of a degree against years into the path: the
+limit is 15 tenths (1.5 degrees), the temperature rises by
+one tenth per year to a peak of 20 tenths (2.0 degrees) at
+year 5, then falls by one tenth per year, returns exactly
+to the limit at year 10, and drops below it afterwards.
+-/
+
+/-- Temperature limit in tenths of a degree: 1.5 degrees. -/
+def tempLimitTenths : Nat := 15
+
+/-- Overshoot peak temperature in tenths of a degree:
+2.0 degrees, reached at year 5 of the path. -/
+def overshootPeakTenths : Nat := 20
+
+/-- Temperature in tenths of a degree `years` years into the
+overshoot path: the limit plus the years of rise, capped at
+5 years, minus the years of fall after year 5. -/
+def overshootTempTenths (years : Nat) : Nat :=
+  tempLimitTenths + min years 5 - (years - 5)
+
+theorem overshoot_starts_at_limit : overshootTempTenths 0 = 15 := by decide
+
+theorem overshoot_peak_value : overshootTempTenths 5 = 20 := by decide
+
+/-- At year 10 the path has returned exactly to the limit:
+the overshoot is temporary. -/
+theorem overshoot_returns_at_ten : overshootTempTenths 10 = 15 := by decide
+
+theorem overshoot_returns_to_limit :
+    overshootTempTenths 10 = tempLimitTenths := by decide
+
+/-- After the return the temperature drops below the limit:
+net negative emissions keep cooling past the return year. -/
+theorem overshoot_below_after_return : overshootTempTenths 15 = 10 := by decide
+
+/-- Throughout the middle of the path, from just after the
+start to just before the return, the temperature sits
+strictly above the limit: that stretch is the overshoot. -/
+theorem overshoot_exceeds_limit {t : Nat} (h1 : 0 < t) (h2 : t < 10) :
+    tempLimitTenths < overshootTempTenths t := by
+  unfold overshootTempTenths tempLimitTenths
+  omega
+
+/-- No point of the path exceeds the peak temperature. -/
+theorem overshoot_le_peak (t : Nat) :
+    overshootTempTenths t ≤ overshootPeakTenths := by
+  unfold overshootTempTenths tempLimitTenths overshootPeakTenths
+  omega
+
+/-- Before the peak the temperature never falls: the path
+rises toward the overshoot peak. -/
+theorem overshoot_rises_to_peak {a b : Nat} (hab : a ≤ b) (hb : b ≤ 5) :
+    overshootTempTenths a ≤ overshootTempTenths b := by
+  unfold overshootTempTenths tempLimitTenths
+  omega
+
+/-- After the peak the temperature never rises: the path
+falls back toward, and then below, the limit. -/
+theorem overshoot_falls_after_peak {a b : Nat} (ha : 5 ≤ a) (hab : a ≤ b) :
+    overshootTempTenths b ≤ overshootTempTenths a := by
+  unfold overshootTempTenths tempLimitTenths
+  omega
 
 end ClimateScience.Core
