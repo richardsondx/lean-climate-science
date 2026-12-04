@@ -10,7 +10,7 @@ Climate science in Lean: definitions for energy balance, carbon stocks, and feed
 
 | **UPSTREAM** · [Mathlib](https://github.com/leanprover-community/mathlib4) ↑ |
 | --- |
-| Mathlib is the community mathematics library for Lean. This library does not import Mathlib. This library covers: analysis and probability. |
+| Mathlib is the community mathematics library for Lean. Mathlib covers many areas, including analysis and probability. This library does not import Mathlib. It uses Lean core only. |
 | **THIS PROGRAM** · [Science in Lean](https://github.com/richardsondx/science-in-lean) |
 | This library is one of the nine libraries of Science in Lean. The floor of climate science comes first. |
 | **ADJACENT** · [Physics in Lean](https://github.com/richardsondx/physics-in-lean) → · [Physlib](https://github.com/leanprover-community/physlib) → · [CSLib](https://github.com/leanprover/cslib) → · [lean-earth-science](https://github.com/richardsondx/lean-earth-science) → · [lean-ecology](https://github.com/richardsondx/lean-ecology) → |
