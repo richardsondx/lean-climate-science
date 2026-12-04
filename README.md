@@ -4,13 +4,13 @@
 [![Lean 4](https://img.shields.io/badge/Lean-v4.36.0-blue)](https://github.com/leanprover/lean4/releases/tag/v4.36.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Climate science in Lean: definitions for energy balance, carbon stocks, and feedbacks, stated in Lean, with Lean-checked proofs about them.
+Climate science in Lean: definitions for energy balance, carbon stocks, and feedbacks, stated in Lean. This library holds Lean-checked proofs for its bench problems. 47 of its 48 bench proofs are standalone.
 
 ## Where it sits
 
 | **UPSTREAM** · [Mathlib](https://github.com/leanprover-community/mathlib4) ↑ |
 | --- |
-| Mathlib is the community mathematics library for Lean: analysis and probability. This library does not import Mathlib yet. It uses Lean core only. |
+| Mathlib is the community mathematics library for Lean. This library does not import Mathlib. This library covers: analysis and probability. |
 | **THIS PROGRAM** · [Science in Lean](https://github.com/richardsondx/science-in-lean) |
 | This library is one of the nine libraries of Science in Lean. The floor of climate science comes first. |
 | **ADJACENT** · [Physics in Lean](https://github.com/richardsondx/physics-in-lean) → · [Physlib](https://github.com/leanprover-community/physlib) → · [CSLib](https://github.com/leanprover/cslib) → · [lean-earth-science](https://github.com/richardsondx/lean-earth-science) → · [lean-ecology](https://github.com/richardsondx/lean-ecology) → |
@@ -22,7 +22,7 @@ Libraries in this program for this field: 1. This repo is this program's library
 
 The chart sorts the 50 bench problems for climate science, in 7 subfields. Each problem sits in exactly one set.
 
-- Climate science in Lean covers 48 of the 50 problems on this program's own climate science bench. Covers means the repo states the bench task, or a recorded form of that task's class, and proves it. The full rule is in the Coverage section of this README.
+- Climate science in Lean covers 48 of the 50 problems on this program's own climate science bench. Covers means the repo states the bench task, or a recorded form of that task's class, and proves it.
 - Other Lean work covers: 2 problems.
 - Neither covers (the gap): 0 problems.
 
